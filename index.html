@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fazenda Turmalina · Painel Safra 2026/27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#15100c;--bg-2:#1b1410;--surface:#211911;--surface-2:#271e15;
+    --line:rgba(240,222,196,.08);--line-strong:rgba(240,222,196,.14);
+    --text:#f3e9da;--dim:#b3a290;--dim-2:#8a7a69;
+    --copper:#e0913f;--gold:#edc278;--green:#9bbd6c;--green-2:#bcd98c;
+    --terra:#d96a4f;--turmalina:#46b39a;--blue:#6fa9c9;
+    font-size:15px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;-webkit-font-smoothing:antialiased}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 700px at 12% -8%, rgba(224,145,63,.10), transparent 60%),
+      radial-gradient(900px 600px at 92% 0%, rgba(70,179,154,.08), transparent 55%),
+      radial-gradient(800px 800px at 80% 110%, rgba(155,189,108,.06), transparent 60%),
+      var(--bg);
+    padding:26px clamp(16px,3vw,40px) 60px;position:relative;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .wrap{position:relative;z-index:1;max-width:1480px;margin:0 auto}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:20px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:16px}
+  .seal{width:54px;height:54px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#2a2015,#1a130d);border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}
+  .seal svg{width:30px;height:30px}
+  .brand h1{font-family:'Fraunces',serif;font-weight:600;font-size:1.42rem;line-height:1.05;letter-spacing:-.01em}
+  .brand .sub{color:var(--dim);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+  .brand .sub b{color:var(--gold);font-weight:600}
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--dim);cursor:pointer;transition:.2s;white-space:nowrap;font-family:inherit}
+  .pill:hover{border-color:var(--line-strong);color:var(--text)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .pill.import{background:linear-gradient(180deg,rgba(70,179,154,.22),rgba(70,179,154,.09));border-color:rgba(70,179,154,.5);color:var(--turmalina)}
+  .pill.tmpl{background:linear-gradient(180deg,rgba(224,145,63,.2),rgba(224,145,63,.08));border-color:rgba(224,145,63,.45);color:var(--gold)}
+
+  .databar{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--dim);margin-bottom:22px;padding:9px 14px;border-radius:11px;background:var(--surface);border:1px dashed var(--line-strong)}
+  .databar .ico{font-size:.9rem}
+  .databar b{color:var(--gold)}
+  .databar.live{border-style:solid;border-color:rgba(155,189,108,.35);background:linear-gradient(180deg,rgba(155,189,108,.10),transparent)}
+  .databar.live b{color:var(--green-2)}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{background:linear-gradient(180deg,var(--surface),var(--bg-2));border:1px solid var(--line);border-radius:18px;padding:20px;position:relative;overflow:hidden;opacity:0;transform:translateY(14px);animation:rise .6s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .card:hover{border-color:var(--line-strong)}
+  .card-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+  .card-h .t{font-family:'Fraunces',serif;font-size:1.02rem;font-weight:600;letter-spacing:-.01em}
+  .card-h .d{font-size:.74rem;color:var(--dim-2);margin-top:2px}
+  .tag{font-size:.68rem;padding:4px 9px;border-radius:20px;background:rgba(240,222,196,.06);color:var(--dim);border:1px solid var(--line);white-space:nowrap}
+
+  .c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}
+  .c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+
+  .kpi .top{display:flex;align-items:center;justify-content:space-between}
+  .kpi .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(240,222,196,.05);border:1px solid var(--line)}
+  .kpi .ico svg{width:20px;height:20px}
+  .kpi .label{color:var(--dim);font-size:.79rem;margin:16px 0 6px}
+  .kpi .val{font-family:'Fraunces',serif;font-size:2.05rem;font-weight:600;line-height:1;letter-spacing:-.02em}
+  .kpi .val .u{font-size:.9rem;color:var(--dim);font-family:'Sora';font-weight:400;margin-left:5px}
+  .kpi .delta{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;margin-top:11px;padding:3px 9px;border-radius:20px}
+  .delta.up{color:var(--green-2);background:rgba(155,189,108,.12)}
+  .delta.down{color:var(--terra);background:rgba(217,106,79,.12)}
+  .delta.flat{color:var(--blue);background:rgba(111,169,201,.12)}
+  .spark{margin-top:14px;height:34px;width:100%}
+
+  .harvest-wrap{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .gauge{position:relative;width:150px;height:150px;flex:none}
+  .gauge .pct{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .gauge .pct b{font-family:'Fraunces',serif;font-size:2.05rem;font-weight:600;display:block;line-height:1}
+  .gauge .pct span{font-size:.7rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+  .harvest-stats{flex:1;min-width:200px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hstat .n{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:600}
+  .hstat .n .u{font-size:.8rem;color:var(--dim);font-family:'Sora';font-weight:400}
+  .hstat .l{font-size:.74rem;color:var(--dim);margin-top:2px}
+  .hbar{height:7px;border-radius:6px;background:rgba(240,222,196,.08);margin-top:8px;overflow:hidden}
+  .hbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--green),var(--green-2));transition:width 1s cubic-bezier(.2,.7,.3,1)}
+
+  .bars{display:flex;flex-direction:column;gap:13px}
+  .bar-row{display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:12px}
+  .bar-row .nm{font-size:.83rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .nm small{display:block;color:var(--dim-2);font-size:.68rem}
+  .track{height:11px;border-radius:7px;background:rgba(240,222,196,.06);overflow:hidden;position:relative}
+  .track i{display:block;height:100%;border-radius:7px;transform-origin:left;transform:scaleX(0);animation:grow 1s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes grow{to{transform:scaleX(1)}}
+  .bar-row .vv{font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--gold);min-width:54px;text-align:right}
+
+  .legend{display:flex;flex-direction:column;gap:11px;flex:1;min-width:170px}
+  .lg-row{display:flex;align-items:center;gap:10px;font-size:.83rem}
+  .lg-row .sw{width:11px;height:11px;border-radius:4px;flex:none}
+  .lg-row .nm{flex:1;color:var(--text)}
+  .lg-row .vv{font-variant-numeric:tabular-nums;color:var(--dim)}
+  .lg-row .vv b{color:var(--text)}
+  .donut-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .donut{position:relative;width:172px;height:172px;flex:none}
+  .donut .ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .donut .ctr b{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:600;display:block;line-height:1}
+  .donut .ctr span{font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-top:3px}
+
+  .maint{display:flex;flex-direction:column}
+  .m-row{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .m-row:last-child{border-bottom:none}
+  .m-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(240,222,196,.05);border:1px solid var(--line);flex:none}
+  .m-ic svg{width:18px;height:18px}
+  .m-row .info{flex:1;min-width:0}
+  .m-row .info .a{font-size:.86rem;font-weight:500}
+  .m-row .info .b{font-size:.72rem;color:var(--dim-2);margin-top:1px}
+  .status{font-size:.7rem;padding:5px 11px;border-radius:20px;font-weight:500;white-space:nowrap}
+  .st-ok{color:var(--green-2);background:rgba(155,189,108,.13);border:1px solid rgba(155,189,108,.25)}
+  .st-warn{color:var(--gold);background:rgba(237,194,120,.12);border:1px solid rgba(237,194,120,.25)}
+  .st-crit{color:var(--terra);background:rgba(217,106,79,.13);border:1px solid rgba(217,106,79,.3)}
+
+  .talhoes{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+  .talhao{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:.66rem;font-weight:600;color:rgba(20,15,10,.78);position:relative;transition:.18s;border:1px solid rgba(0,0,0,.18)}
+  .talhao:hover{transform:scale(1.08);z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .heat-scale{display:flex;align-items:center;gap:8px;margin-top:15px;font-size:.72rem;color:var(--dim)}
+  .heat-grad{height:9px;flex:1;border-radius:6px;background:linear-gradient(90deg,#5a4a32,#9bbd6c,#bcd98c)}
+
+  .qual{display:flex;flex-direction:column;gap:14px}
+  .q-row{display:flex;flex-direction:column;gap:7px}
+  .q-row .head{display:flex;justify-content:space-between;font-size:.82rem}
+  .q-row .head .vv{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
+
+  .axis-x{display:flex;justify-content:space-between;margin-top:8px;font-size:.68rem;color:var(--dim-2)}
+  .foot{margin-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--dim-2);font-size:.74rem;border-top:1px solid var(--line);padding-top:18px}
+  .foot b{color:var(--dim)}
+
+  /* talhão selecionável + painel de detalhe */
+  .talhao{cursor:pointer}
+  .talhao.sel{outline:2px solid var(--gold);outline-offset:2px;transform:scale(1.06)}
+  .talhao-detail{margin-top:18px;border-top:1px solid var(--line);padding-top:18px;min-height:96px}
+  .td-hint{color:var(--dim-2);font-size:.82rem;display:flex;align-items:center;gap:8px}
+  .td-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .td-head .nm{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:600}
+  .td-head .chip{font-size:.72rem;padding:4px 10px;border-radius:20px;background:rgba(240,222,196,.07);border:1px solid var(--line);color:var(--dim)}
+  .td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+  .td-cell{background:rgba(240,222,196,.04);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .td-cell .l{font-size:.72rem;color:var(--dim);margin-bottom:4px}
+  .td-cell .v{font-family:'Fraunces',serif;font-size:1.18rem;font-weight:600}
+  .td-cell .v .u{font-size:.78rem;color:var(--dim);font-family:'Sora';font-weight:400;margin-left:3px}
+  .td-cell.hl{background:linear-gradient(180deg,rgba(155,189,108,.12),transparent);border-color:rgba(155,189,108,.3)}
+  .td-cell.hl .v{color:var(--green-2)}
+  .td-cell.lo{background:linear-gradient(180deg,rgba(217,106,79,.12),transparent);border-color:rgba(217,106,79,.3)}
+  .td-cell.lo .v{color:var(--terra)}
+
+  /* lead time */
+  .lt-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:4px}
+  .lt-kpi .l{font-size:.74rem;color:var(--dim);margin-bottom:6px}
+  .lt-kpi .v{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:600;line-height:1}
+  .lt-kpi .v .u{font-size:.8rem;color:var(--dim);font-family:'Sora';font-weight:400;margin-left:4px}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:6px}
+  .flow-node{flex:1;min-width:150px;background:rgba(240,222,196,.04);border:1px solid var(--line);border-radius:14px;padding:15px 16px;position:relative;border-top:3px solid var(--green)}
+  .flow-node.over{border-top-color:var(--terra)}
+  .flow-node.warn{border-top-color:var(--gold)}
+  .flow-node .st{font-size:.8rem;color:var(--dim);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .flow-node .st .n{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(240,222,196,.08);font-size:.66rem;color:var(--dim)}
+  .flow-node .nm{font-weight:600;font-size:.92rem;margin-bottom:3px}
+  .flow-node .tm{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:600}
+  .flow-node .meta{font-size:.7rem;color:var(--dim-2);margin-top:4px}
+  .flow-arrow{display:flex;align-items:center;color:var(--dim-2);padding:0 6px;font-size:1.1rem}
+  @media(max-width:760px){.flow-arrow{display:none}.flow-node{min-width:46%}.lt-kpis{grid-template-columns:1fr}}
+  .ltbars{display:flex;flex-direction:column;gap:15px}
+  .ltbar-row{display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:12px}
+  .ltbar-row .nm{font-size:.83rem}
+  .lttrack{height:14px;border-radius:8px;background:rgba(240,222,196,.06);position:relative;overflow:visible}
+  .lttrack i{display:block;height:100%;border-radius:8px;transform-origin:left;transform:scaleX(0);animation:grow 1s cubic-bezier(.2,.7,.3,1) forwards}
+  .lttrack .meta-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gold);border-radius:2px}
+  .lttrack .meta-tick::after{content:'meta';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:.6rem;color:var(--gold);white-space:nowrap}
+  .ltbar-row .vv{font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;min-width:78px;text-align:right}
+
+  /* tabs / telas */
+  .tabs{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:22px;width:fit-content;max-width:100%;overflow:auto}
+  .tabs button{display:flex;align-items:center;gap:9px;background:none;border:none;color:var(--dim);font-family:inherit;font-size:.86rem;font-weight:500;padding:10px 18px;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap}
+  .tabs button:hover{color:var(--text)}
+  .tabs button .ix{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:.72rem;background:rgba(240,222,196,.08);color:var(--dim)}
+  .tabs button.on{background:linear-gradient(180deg,rgba(224,145,63,.22),rgba(224,145,63,.08));color:var(--gold);box-shadow:inset 0 0 0 1px rgba(224,145,63,.4)}
+  .tabs button.on .ix{background:var(--gold);color:#1a130d}
+  .screen{display:none}
+  .screen.active{display:block;animation:fadeScreen .35s ease}
+  @keyframes fadeScreen{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  @media(max-width:1080px){.c3{grid-column:span 6}.c4{grid-column:span 6}.c5,.c6,.c7,.c8{grid-column:span 12}}
+  @media(max-width:640px){.c3,.c4{grid-column:span 12}.bar-row{grid-template-columns:96px 1fr auto}.talhoes{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="seal"><svg viewBox="0 0 24 24" fill="none"><path d="M5 9c0-3 2-5 7-5s7 2 7 5c0 4-3 8-7 8s-7-4-7-8Z" stroke="#edc278" stroke-width="1.4"/><path d="M9 8c1.5 1 1.5 4 0 6M15 8c-1.5 1-1.5 4 0 6M12 6c0 4 0 6 0 10" stroke="#9bbd6c" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+      <div><h1>Fazenda Turmalina</h1><div class="sub">Suiguem Agropecuária · Safra <b>2026/27</b></div></div>
+    </div>
+    <div class="controls">
+      <span class="pill tmpl" onclick="downloadTemplate()">⬇ Baixar modelo (.xlsx)</span>
+      <span class="pill import" onclick="document.getElementById('fileInput').click()">⬆ Importar Excel</span>
+      <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this.files[0])">
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="on" onclick="showScreen(1,this)"><span class="ix">1</span>Visão geral</button>
+    <button onclick="showScreen(2,this)"><span class="ix">2</span>Produção &amp; operação</button>
+    <button onclick="showScreen(3,this)"><span class="ix">3</span>Talhões</button>
+    <button onclick="showScreen(4,this)"><span class="ix">4</span>Lead time</button>
+  </nav>
+
+  <section class="screen active" id="screen1">
+  <div class="databar" id="databar">
+    <span class="ico">●</span><span id="databarText">Exibindo <b>dados de exemplo</b>. Baixe o modelo, preencha com seus dados e reimporte para o painel ganhar vida.</span>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid" style="margin-bottom:16px">
+    <div class="card c3 kpi" style="animation-delay:.02s">
+      <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1.5 11.5a1 1 0 0 1-1 .9H8.5a1 1 0 0 1-1-.9L6 8Z" stroke="#edc278" stroke-width="1.4"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="#e0913f" stroke-width="1.4"/></svg></div><span class="tag">acumulado</span></div>
+      <div class="label">Sacas beneficiadas (60kg)</div>
+      <div class="val" id="kpiSacas">0</div>
+      <span class="delta up">▲ 6,8% vs safra anterior</span>
+      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="3,5,4,7,8,11,10,14,17,19,22,28"></svg>
+    </div>
+    <div class="card c3 kpi" style="animation-delay:.07s">
+      <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16c2-1 3-4 4-7s2-5 4-5 3 2 4 5 2 6 4 7" stroke="#9bbd6c" stroke-width="1.4" stroke-linecap="round"/><path d="M4 19h16" stroke="#9bbd6c" stroke-width="1.4" stroke-linecap="round"/></svg></div><span class="tag">sc / ha</span></div>
+      <div class="label">Produtividade média</div>
+      <div class="val" id="kpiProd">0<span class="u">sc/ha</span></div>
+      <span class="delta up">▲ 2,1 sc/ha</span>
+      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="14,16,15,18,17,20,22,21,24,26,25,28"></svg>
+    </div>
+    <div class="card c3 kpi" style="animation-delay:.12s">
+      <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="#46b39a" stroke-width="1.4"/><path d="M3 9h18M8 4v16" stroke="#46b39a" stroke-width="1.2"/></svg></div><span class="tag">hectares</span></div>
+      <div class="label">Área colhida / total</div>
+      <div class="val" id="kpiArea">0<span class="u">/ 0 ha</span></div>
+      <span class="delta flat" id="kpiAreaDelta">● — ha restantes</span>
+      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="2,6,9,12,15,18,20,23,26,28,30,32" data-color="#46b39a"></svg>
+    </div>
+    <div class="card c3 kpi" style="animation-delay:.17s">
+      <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" stroke="#e0913f" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="#e0913f" stroke-width="1.4"/></svg></div><span class="tag">R$ / sc</span></div>
+      <div class="label">Custo médio por saca</div>
+      <div class="val"><span class="u" style="margin:0 4px 0 0">R$</span><span id="kpiCusto">0</span></div>
+      <span class="delta down">▼ 4,2% acima do orçado</span>
+      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="20,18,19,17,16,18,15,16,14,15,13,14" data-color="#d96a4f"></svg>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card c5" style="animation-delay:.20s">
+      <div class="card-h"><div><div class="t">Progresso da colheita</div><div class="d">Colhido vs. estimativa total da safra</div></div><span class="tag">% concluído</span></div>
+      <div class="harvest-wrap">
+        <div class="gauge">
+          <svg viewBox="0 0 120 120" width="150" height="150">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(240,222,196,.08)" stroke-width="11"/>
+            <circle id="gaugeArc" cx="60" cy="60" r="50" fill="none" stroke="url(#gg)" stroke-width="11" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314" stroke-dashoffset="314"/>
+            <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bbd6c"/><stop offset="1" stop-color="#bcd98c"/></linearGradient></defs>
+          </svg>
+          <div class="pct"><div><b id="gaugePct">0%</b><span>colhido</span></div></div>
+        </div>
+        <div class="harvest-stats">
+          <div class="hstat"><div class="n" id="hsColhidas">0</div><div class="l">sacas colhidas</div></div>
+          <div class="hstat"><div class="n" id="hsAColher">0</div><div class="l">sacas a colher (est.)</div></div>
+          <div class="hstat" style="grid-column:span 2"><div class="n" id="hsMeta">0 <span class="u">sacas · meta da safra</span></div><div class="hbar"><i id="hsBar" style="width:0%"></i></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card c7" style="animation-delay:.24s">
+      <div class="card-h"><div><div class="t">Ritmo de colheita por semana</div><div class="d">Sacas colhidas (barras) e acumulado (linha)</div></div><span class="tag">semanal</span></div>
+      <svg id="areaChart" viewBox="0 0 700 220" width="100%" height="220" preserveAspectRatio="none"></svg>
+      <div class="axis-x" id="areaAxis"></div>
+    </div>
+  </div>
+  </section>
+
+  <section class="screen" id="screen2">
+  <div class="grid">
+    <div class="card c4" style="animation-delay:.28s">
+      <div class="card-h"><div><div class="t">Produção por variedade</div><div class="d">Distribuição das sacas por cultivar</div></div></div>
+      <div class="donut-wrap"><div class="donut"><svg viewBox="0 0 120 120" width="172" height="172" id="donut"></svg><div class="ctr"><div><b id="donutTotal">0</b><span>sacas</span></div></div></div><div class="legend" id="donutLegend"></div></div>
+    </div>
+
+    <div class="card c4" style="animation-delay:.32s">
+      <div class="card-h"><div><div class="t">Produtividade por operador</div><div class="d">Sacas colhidas no período</div></div><span class="tag">ranking</span></div>
+      <div class="bars" id="operatorBars"></div>
+    </div>
+
+    <div class="card c4" style="animation-delay:.36s">
+      <div class="card-h"><div><div class="t">Tipo de café por classificação</div><div class="d">Bebida / peneira do lote beneficiado</div></div></div>
+      <div class="qual" id="quality"></div>
+    </div>
+
+    <div class="card c6" style="animation-delay:.40s">
+      <div class="card-h"><div><div class="t">Insumos aplicados na safra</div><div class="d">Fertilizantes e defensivos acumulados</div></div><span class="tag">consumo</span></div>
+      <div class="bars" id="inputBars"></div>
+    </div>
+
+    <div class="card c6" style="animation-delay:.44s">
+      <div class="card-h"><div><div class="t">Manutenção de frota e equipamentos</div><div class="d">Status operacional · última revisão</div></div><span class="tag" id="maintCount">— ativos</span></div>
+      <div class="maint" id="maint"></div>
+    </div>
+  </div>
+  </section>
+
+  <section class="screen" id="screen3">
+  <div class="grid">
+    <div class="card c12" style="animation-delay:.48s">
+      <div class="card-h"><div><div class="t">Mapa de produtividade por talhão</div><div class="d">Cada bloco = um talhão · cor indica sacas/ha (verde = melhor)</div></div><span class="tag" id="talhaoCount">— talhões</span></div>
+      <div class="talhoes" id="talhoes"></div>
+      <div class="heat-scale"><span id="heatMin">baixa</span><div class="heat-grad"></div><span id="heatMax">alta</span></div>
+      <div class="talhao-detail" id="talhaoDetail"></div>
+    </div>
+  </div>
+  </section>
+
+  <section class="screen" id="screen4">
+  <div class="grid">
+    <div class="card c12" style="animation-delay:.20s">
+      <div class="card-h"><div><div class="t">Lead time do processo pós-colheita</div><div class="d">Tempo médio que o café permanece em cada etapa</div></div><span class="tag">média</span></div>
+      <div class="lt-kpis" style="margin-bottom:20px">
+        <div class="lt-kpi"><div class="l">Tempo total médio (recebimento → benefício)</div><div class="v" id="ltTotal">0</div></div>
+        <div class="lt-kpi"><div class="l">Etapa gargalo</div><div class="v" id="ltGargalo" style="font-size:1.3rem">—</div></div>
+        <div class="lt-kpi"><div class="l">Aderência à meta</div><div class="v" id="ltAderencia">0</div></div>
+      </div>
+      <div class="flow" id="ltFlow"></div>
+    </div>
+
+    <div class="card c12" style="animation-delay:.30s">
+      <div class="card-h"><div><div class="t">Tempo por etapa vs. meta</div><div class="d">Barra = tempo médio real · traço = meta. Acima da meta indica gargalo a investigar.</div></div><span class="tag">gargalos</span></div>
+      <div class="ltbars" id="ltBars"></div>
+    </div>
+  </div>
+  </section>
+
+  <div class="foot">
+    <span>Painel · conecte às bases <b>R1–R8</b> via importação de Excel ou ligue à sua planilha consolidada.</span>
+    <span id="footUpdate">Dados de exemplo · 01/06/2026</span>
+  </div>
+</div>
+
+<script>
+const fmt = n => Math.round(n).toLocaleString('pt-BR');
+const fmt1 = n => n.toFixed(1).replace('.',',');
+const PALETTE=['#e0913f','#9bbd6c','#edc278','#46b39a','#6fa9c9','#d96a4f','#bcd98c','#c79a5b'];
+
+/* ============ DATA (defaults = exemplo) ============ */
+const DATA = {
+  resumo:{ meta_sacas:12500, area_total:480, area_colhida:322, custo_saca:486, produtividade:38.4 },
+  semanal:[['S1',180],['S2',260],['S3',340],['S4',420],['S5',510],['S6',640],['S7',720],['S8',810],['S9',760],['S10',690],['S11',560],['S12',430]],
+  variedades:[['Catuaí Vermelho',2780],['Mundo Novo',2120],['Catuaí Amarelo',1480],['Bourbon Amarelo',960],['Acaiá',680],['Topázio',400]],
+  operadores:[['Joaquim Pereira','Colhedora 02',1420],['Sebastião Alves','Colhedora 01',1280],['Marcos Vinícius','Manual · Turma A',980],['Antônio Carlos','Manual · Turma B',870],['Rafael Moreira','Colhedora 03',760],['Edson Ribeiro','Manual · Turma C',610]],
+  classificacao:[['Bebida Mole (pen. 17/18)',34],['Apenas Mole (pen. 16)',28],['Café Duro',21],['Riado / Rio',11],['Refugo / escolha',6]],
+  insumos:[['NPK 20-05-20','Adubo cobertura',142,'t'],['Ureia','Nitrogênio',86,'t'],['Calcário dolomítico','Correção de solo',210,'t'],['Cloreto de potássio','Potássio',58,'t'],['Fungicida (cobre)','Controle ferrugem',3200,'L'],['Herbicida','Manejo de plantas',1850,'L']],
+  manutencao:[['Trator John Deere 5078E','Última revisão 18/05 · 1.240h','Operacional'],['Colhedora K3 Millennium','Troca de filtros pendente','Atenção'],['Secador rotativo SR-2','Falha no queimador · 28/05','Parado'],['Trator Massey 4275','Última revisão 02/06 · 890h','Operacional'],['Colhedora K3 (unid. 02)','Revisão programada 10/06','Agendado'],['Secador rotativo SR-1','Última revisão 21/05','Operacional']],
+  talhoes:(()=>{const V=['Catuaí Vermelho','Mundo Novo','Catuaí Amarelo','Bourbon Amarelo','Acaiá','Topázio'];const O=['Joaquim Pereira','Sebastião Alves','Rafael Moreira','Marcos Vinícius','Antônio Carlos','Edson Ribeiro'];let a=[];for(let i=1;i<=24;i++){a.push(['T'+i,18+Math.round(Math.random()*34),V[i%V.length],8+Math.round(Math.random()*22),O[i%O.length]]);}return a;})(),
+  leadtime:[
+    ['Recebimento','Pesagem e descarregamento',5,4],
+    ['Terreiro / Via úmida','Lavagem, descascamento e secagem inicial',168,120],
+    ['Secador','Secagem mecânica até o ponto de armazenagem',30,36],
+    ['Tulha','Repouso / descanso do café',96,96],
+    ['Beneficiamento','Rebenefício, classificação e ensaque',9,8]
+  ]
+};
+
+/* ============ RENDER ============ */
+function renderKPIs(){
+  const r=DATA.resumo;
+  const colhidas=DATA.semanal.reduce((s,x)=>s+(+x[1]||0),0) || 0;
+  const meta=r.meta_sacas||colhidas;
+  const pct=meta? Math.round(colhidas/meta*100):0;
+  const restante=Math.max(meta-colhidas,0);
+  document.getElementById('kpiSacas').textContent=fmt(colhidas);
+  document.getElementById('kpiProd').innerHTML=fmt1(r.produtividade||0)+'<span class="u">sc/ha</span>';
+  document.getElementById('kpiArea').innerHTML=fmt(r.area_colhida||0)+'<span class="u">/ '+fmt(r.area_total||0)+' ha</span>';
+  document.getElementById('kpiAreaDelta').textContent='● '+fmt((r.area_total||0)-(r.area_colhida||0))+' ha restantes';
+  document.getElementById('kpiCusto').textContent=fmt(r.custo_saca||0);
+  // gauge + harvest
+  document.getElementById('gaugePct').textContent=pct+'%';
+  document.getElementById('hsColhidas').textContent=fmt(colhidas);
+  document.getElementById('hsAColher').textContent=fmt(restante);
+  document.getElementById('hsMeta').innerHTML=fmt(meta)+' <span class="u">sacas · meta da safra</span>';
+  const arc=document.getElementById('gaugeArc');const circ=2*Math.PI*50;
+  arc.style.transition='stroke-dashoffset 1.2s cubic-bezier(.2,.7,.3,1)';
+  requestAnimationFrame(()=>{arc.style.strokeDashoffset=circ*(1-pct/100);document.getElementById('hsBar').style.width=pct+'%';});
+}
+
+function drawSpark(svg){
+  const pts=svg.dataset.spark.split(',').map(Number);const color=svg.dataset.color||'#edc278';
+  const max=Math.max(...pts),min=Math.min(...pts);const W=120,H=34,pad=3;
+  const x=i=>i/(pts.length-1)*W,y=v=>H-pad-((v-min)/(max-min||1))*(H-pad*2);
+  let d='M'+x(0)+' '+y(pts[0]);for(let i=1;i<pts.length;i++)d+=' L'+x(i)+' '+y(pts[i]);
+  const id='sg'+Math.random().toString(36).slice(2,7);
+  svg.innerHTML=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function drawArea(){
+  const rows=DATA.semanal;const labels=rows.map(r=>r[0]);const weekly=rows.map(r=>+r[1]||0);
+  const W=700,H=220,pad=24,bw=W/weekly.length,maxW=Math.max(...weekly,1);
+  let cum=[],acc=0;weekly.forEach(v=>{acc+=v;cum.push(acc)});const maxC=Math.max(...cum,1);
+  let bars='';weekly.forEach((v,i)=>{const h=(v/maxW)*(H-pad*2)*0.85;bars+=`<rect x="${i*bw+bw*0.22}" y="${H-pad-h}" width="${bw*0.56}" height="${h}" rx="4" fill="url(#bg2)" opacity="0"><animate attributeName="opacity" to="1" dur=".5s" begin="${i*0.05}s" fill="freeze"/></rect>`;});
+  const lx=i=>i*bw+bw/2,ly=v=>H-pad-(v/maxC)*(H-pad*2);
+  let dl='M'+lx(0)+' '+ly(cum[0]);for(let i=1;i<cum.length;i++)dl+=' L'+lx(i)+' '+ly(cum[i]);
+  let dots='';cum.forEach((v,i)=>{dots+=`<circle cx="${lx(i)}" cy="${ly(v)}" r="3" fill="#15100c" stroke="#edc278" stroke-width="2"/>`});
+  document.getElementById('areaChart').innerHTML=`<defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46b39a"/><stop offset="1" stop-color="#46b39a" stop-opacity=".25"/></linearGradient><linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0913f"/><stop offset="1" stop-color="#edc278"/></linearGradient></defs>${[0.25,0.5,0.75].map(f=>`<line x1="0" x2="${W}" y1="${pad+(H-pad*2)*f}" y2="${pad+(H-pad*2)*f}" stroke="rgba(240,222,196,.05)"/>`).join('')}${bars}<path d="${dl}" fill="none" stroke="url(#ln)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2000" stroke-dashoffset="2000"><animate attributeName="stroke-dashoffset" to="0" dur="1.4s" fill="freeze" calcMode="spline" keySplines=".2 .7 .3 1" keyTimes="0;1" values="2000;0"/></path>${dots}`;
+  document.getElementById('areaAxis').innerHTML=labels.map(l=>`<span>${l}</span>`).join('');
+}
+
+function drawDonut(){
+  const data=DATA.variedades.map((d,i)=>({nm:d[0],v:+d[1]||0,c:PALETTE[i%PALETTE.length]}));
+  const total=data.reduce((s,d)=>s+d.v,0)||1;const r=46,circ=2*Math.PI*r;let off=0,svg='';
+  data.forEach((d,i)=>{const len=d.v/total*circ;svg+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${d.c}" stroke-width="13" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)" opacity="0"><animate attributeName="opacity" to="1" dur=".4s" begin="${i*0.08}s" fill="freeze"/></circle>`;off+=len;});
+  document.getElementById('donut').innerHTML=svg;
+  document.getElementById('donutTotal').textContent=fmt(total);
+  document.getElementById('donutLegend').innerHTML=data.map(d=>`<div class="lg-row"><span class="sw" style="background:${d.c}"></span><span class="nm">${d.nm}</span><span class="vv"><b>${fmt(d.v)}</b> · ${Math.round(d.v/total*100)}%</span></div>`).join('');
+}
+
+function drawOperators(){
+  const ops=DATA.operadores.map((o,i)=>({nm:o[0],sub:o[1]||'',v:+o[2]||0,c:PALETTE[i%PALETTE.length]})).sort((a,b)=>b.v-a.v);
+  const max=Math.max(...ops.map(o=>o.v),1);
+  document.getElementById('operatorBars').innerHTML=ops.map((o,i)=>`<div class="bar-row"><div class="nm">${o.nm}<small>${o.sub}</small></div><div class="track"><i style="width:${o.v/max*100}%;background:${o.c};animation-delay:${i*.08}s"></i></div><span class="vv">${fmt(o.v)}</span></div>`).join('');
+}
+
+function drawInputs(){
+  const ins=DATA.insumos.map((o,i)=>({nm:o[0],sub:o[1]||'',v:+o[2]||0,u:o[3]||'',c:PALETTE[i%PALETTE.length]}));
+  const max=Math.max(...ins.map(o=>o.v),1);
+  document.getElementById('inputBars').innerHTML=ins.map((o,i)=>`<div class="bar-row"><div class="nm">${o.nm}<small>${o.sub}</small></div><div class="track"><i style="width:${o.v/max*100}%;background:${o.c};animation-delay:${i*.07}s"></i></div><span class="vv">${fmt(o.v)} ${o.u}</span></div>`).join('');
+}
+
+function drawQuality(){
+  const q=DATA.classificacao.map(d=>({nm:d[0],v:+d[1]||0}));
+  const cols=['#bcd98c','#9bbd6c','#edc278','#e0913f','#d96a4f','#46b39a','#6fa9c9'];
+  document.getElementById('quality').innerHTML=q.map((d,i)=>`<div class="q-row"><div class="head"><span>${d.nm}</span><span class="vv">${fmt1(d.v).replace(',0','')}%</span></div><div class="track"><i style="width:${d.v}%;background:${cols[i%cols.length]};animation-delay:${i*.08}s"></i></div></div>`).join('');
+}
+
+function statusClass(s){const n=norm(s);if(/operac|ok|ativo/.test(n))return'st-ok';if(/parad|critic|falh|quebr/.test(n))return'st-crit';return'st-warn';}
+function maintIcon(nm){const n=norm(nm);if(/colhed/.test(n))return'<rect x="4" y="7" width="16" height="9" rx="2" stroke="#9bbd6c" stroke-width="1.3" fill="none"/><circle cx="8" cy="18" r="1.6" stroke="#9bbd6c" stroke-width="1.3"/><circle cx="16" cy="18" r="1.6" stroke="#9bbd6c" stroke-width="1.3"/>';if(/secad/.test(n))return'<circle cx="12" cy="12" r="7" stroke="#46b39a" stroke-width="1.3" fill="none"/><path d="M12 8v4l3 2" stroke="#46b39a" stroke-width="1.3"/>';return'<path d="M4 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM6 15V9h5l2 4h1" stroke="#edc278" stroke-width="1.3" fill="none"/>';}
+function drawMaint(){
+  const list=DATA.manutencao;
+  document.getElementById('maint').innerHTML=list.map(m=>`<div class="m-row"><div class="m-ic"><svg viewBox="0 0 24 24">${maintIcon(m[0])}</svg></div><div class="info"><div class="a">${m[0]}</div><div class="b">${m[1]||''}</div></div><span class="status ${statusClass(m[2])}">${m[2]}</span></div>`).join('');
+  document.getElementById('maintCount').textContent=list.length+' ativos';
+}
+
+function mix(a,b,k){return a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',')}
+function drawTalhoes(){
+  const rows=DATA.talhoes.map(t=>({nm:t[0],v:+t[1]||0,variedade:t[2]||'—',area:+t[3]||0,operador:t[4]||'—'}));
+  TALHOES=rows;
+  const vals=rows.map(r=>r.v);const mn=Math.min(...vals),mx=Math.max(...vals);
+  document.getElementById('talhoes').innerHTML=rows.map((r,i)=>{
+    const t=mx>mn?(r.v-mn)/(mx-mn):.5;let c=t<0.5?mix([90,74,50],[155,189,108],t/0.5):mix([155,189,108],[188,217,140],(t-0.5)/0.5);
+    return `<div class="talhao" data-i="${i}" onclick="selectTalhao(${i})" style="background:rgb(${c})" title="${r.nm} · ${r.v} sc/ha">${r.nm}</div>`;
+  }).join('');
+  document.getElementById('talhaoCount').textContent=rows.length+' talhões';
+  document.getElementById('heatMin').textContent='baixa ('+mn+' sc/ha)';
+  document.getElementById('heatMax').textContent='alta ('+mx+' sc/ha)';
+  document.getElementById('talhaoDetail').innerHTML='<div class="td-hint">↑ Clique em um talhão para ver os detalhes da área aqui.</div>';
+}
+let TALHOES=[];
+function selectTalhao(i){
+  const r=TALHOES[i];if(!r)return;
+  document.querySelectorAll('.talhao').forEach(el=>el.classList.toggle('sel',+el.dataset.i===i));
+  const media=TALHOES.reduce((s,x)=>s+x.v,0)/(TALHOES.length||1);
+  const diff=r.v-media;const cls=diff>=0?'hl':'lo';
+  const sacas=Math.round(r.v*r.area);
+  document.getElementById('talhaoDetail').innerHTML=`
+    <div class="td-head"><span class="nm">Talhão ${r.nm.replace(/^T/,'')}</span><span class="chip">${r.variedade}</span><span class="chip">${diff>=0?'▲':'▼'} ${Math.abs(diff).toFixed(1).replace('.',',')} sc/ha vs. média da fazenda</span></div>
+    <div class="td-grid">
+      <div class="td-cell"><div class="l">Variedade</div><div class="v" style="font-size:1rem">${r.variedade}</div></div>
+      <div class="td-cell"><div class="l">Área</div><div class="v">${fmt1(r.area).replace(',0','')}<span class="u">ha</span></div></div>
+      <div class="td-cell ${cls}"><div class="l">Produtividade</div><div class="v">${r.v}<span class="u">sc/ha</span></div></div>
+      <div class="td-cell"><div class="l">Sacas estimadas</div><div class="v">${fmt(sacas)}<span class="u">sc</span></div></div>
+      <div class="td-cell"><div class="l">Operador responsável</div><div class="v" style="font-size:1rem">${r.operador}</div></div>
+    </div>`;
+}
+
+function fmtHoras(h){return h>=24?fmt1(h/24).replace(',0','')+' d':h+' h';}
+function drawLeadtime(){
+  const rows=DATA.leadtime.map(r=>({etapa:r[0],desc:r[1],h:+r[2]||0,meta:+r[3]||0}));
+  const total=rows.reduce((s,r)=>s+r.h,0);
+  const dentro=rows.filter(r=>r.h<=r.meta).length;
+  let gargalo=rows[0];rows.forEach(r=>{if((r.h-r.meta)>(gargalo.h-gargalo.meta))gargalo=r;});
+  // KPIs
+  document.getElementById('ltTotal').innerHTML=fmtHoras(total).replace(' d','')+(total>=24?'<span class="u">dias</span>':'<span class="u">h</span>');
+  document.getElementById('ltGargalo').innerHTML=gargalo.etapa.split(' / ')[0]+' <span class="u">+'+fmtHoras(gargalo.h-gargalo.meta)+' vs meta</span>';
+  document.getElementById('ltAderencia').innerHTML=Math.round(dentro/rows.length*100)+'<span class="u">% etapas na meta</span>';
+  // pipeline
+  document.getElementById('ltFlow').innerHTML=rows.map((r,i)=>{
+    const st=r.h<=r.meta?'':(r.h>r.meta*1.15?'over':'warn');
+    return `<div class="flow-node ${st}"><div class="st"><span class="n">${i+1}</span>etapa</div><div class="nm">${r.etapa}</div><div class="tm">${fmtHoras(r.h)}</div><div class="meta">meta ${fmtHoras(r.meta)} · ${r.desc}</div></div>`+
+      (i<rows.length-1?'<div class="flow-arrow">→</div>':'');
+  }).join('');
+  // barras vs meta
+  const max=Math.max(...rows.map(r=>Math.max(r.h,r.meta)),1);
+  document.getElementById('ltBars').innerHTML=rows.map((r,i)=>{
+    const over=r.h>r.meta;const col=r.h<=r.meta?'var(--green)':(r.h>r.meta*1.15?'var(--terra)':'var(--gold)');
+    return `<div class="ltbar-row"><div class="nm">${r.etapa}</div><div class="lttrack"><i style="width:${r.h/max*100}%;background:${col};animation-delay:${i*.08}s"></i><span class="meta-tick" style="left:${r.meta/max*100}%"></span></div><span class="vv" style="color:${col}">${fmtHoras(r.h)}</span></div>`;
+  }).join('');
+}
+
+function renderAll(){renderKPIs();drawArea();drawDonut();drawOperators();drawInputs();drawQuality();drawMaint();drawTalhoes();drawLeadtime();}
+
+/* ============ IMPORT / TEMPLATE ============ */
+function norm(s){return (s==null?'':''+s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+function pick(row,cands){for(const k in row){const nk=norm(k);for(const c of cands){if(nk===norm(c)||nk.includes(norm(c)))return row[k];}}return undefined;}
+function sheetJSON(wb,names){for(const want of names){const real=wb.SheetNames.find(s=>norm(s)===norm(want)||norm(s).includes(norm(want)));if(real)return XLSX.utils.sheet_to_json(wb.Sheets[real],{defval:''});}return null;}
+
+function handleFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      applyWorkbook(wb);
+      showScreen(currentScreen);
+      const bar=document.getElementById('databar');bar.classList.add('live');
+      document.getElementById('databarText').innerHTML='Conectado ao arquivo <b>'+file.name+'</b> — painel atualizado com seus dados.';
+      document.getElementById('footUpdate').innerHTML='Importado de <b>'+file.name+'</b> · '+new Date().toLocaleString('pt-BR');
+    }catch(err){alert('Não consegui ler o arquivo: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function applyWorkbook(wb){
+  // Resumo (chave/valor)
+  const res=sheetJSON(wb,['Resumo','KPIs','Indicadores']);
+  if(res&&res.length){res.forEach(r=>{const k=norm(pick(r,['Indicador','Chave','Item']));const v=parseFloat((''+pick(r,['Valor','Value','Qtd'])).replace(',','.'));if(isNaN(v))return;
+    if(k.includes('meta'))DATA.resumo.meta_sacas=v;else if(k.includes('areatotal')||k==='area')DATA.resumo.area_total=v;else if(k.includes('areacolhida')||k.includes('colhida'))DATA.resumo.area_colhida=v;else if(k.includes('custo'))DATA.resumo.custo_saca=v;else if(k.includes('produtiv'))DATA.resumo.produtividade=v;});}
+  const map=(names,cols)=>{const j=sheetJSON(wb,names);if(!j||!j.length)return null;return j.map(r=>cols.map(c=>pick(r,c)));};
+  let d;
+  if((d=map(['Colheita_Semanal','Colheita','Semanal'],[['Semana','Periodo','Data'],['Sacas','Sc','Quantidade','Producao']])))DATA.semanal=d.filter(x=>x[0]!=='');
+  if((d=map(['Variedades','Cultivares','Producao_Variedade'],[['Variedade','Cultivar','Tipo'],['Sacas','Sc','Quantidade','Producao']])))DATA.variedades=d.filter(x=>x[0]!=='');
+  if((d=map(['Operadores','Produtividade_Operador'],[['Operador','Nome'],['Equipe','Equipamento','Turma','Frente'],['Sacas','Sc','Quantidade']])))DATA.operadores=d.filter(x=>x[0]!=='');
+  if((d=map(['Classificacao','Qualidade','Bebida','Tipo_Cafe'],[['Tipo','Classificacao','Bebida','Peneira'],['Percentual','Percent','Pct','Proporcao']])))DATA.classificacao=d.filter(x=>x[0]!=='');
+  if((d=map(['Insumos','Fertilizantes','Defensivos'],[['Insumo','Produto'],['Categoria','Tipo','Classe'],['Quantidade','Qtd','Valor'],['Unidade','Un','UM']])))DATA.insumos=d.filter(x=>x[0]!=='');
+  if((d=map(['Manutencao','Frota','Equipamentos'],[['Equipamento','Ativo','Maquina'],['Detalhe','Observacao','Obs','Descricao'],['Status','Situacao']])))DATA.manutencao=d.filter(x=>x[0]!=='');
+  if((d=map(['Talhoes','Talhao','Areas','Blocos'],[['Talhao','Bloco','Area','Nome'],['Produtividade','ScHa','SacasHa','sc_ha','Produtividade_sc_ha'],['Variedade','Cultivar'],['Area_ha','AreaHa','Hectares','Tamanho'],['Operador','Responsavel']])))DATA.talhoes=d.filter(x=>x[0]!=='');
+  if((d=map(['LeadTime','Lead_Time','Etapas','Tempos'],[['Etapa','Fase','Processo'],['Descricao','Detalhe','Obs'],['Tempo','Horas','TempoMedio','Tempo_h'],['Meta','MetaHoras','Meta_h','Objetivo']])))DATA.leadtime=d.filter(x=>x[0]!=='');
+  renderAll();
+}
+
+function downloadTemplate(){
+  const wb=XLSX.utils.book_new();
+  const add=(name,header,rows)=>{const ws=XLSX.utils.aoa_to_sheet([header,...rows]);XLSX.utils.book_append_sheet(wb,ws,name);};
+  add('Resumo',['Indicador','Valor'],[['Meta_Sacas',DATA.resumo.meta_sacas],['Area_Total_ha',DATA.resumo.area_total],['Area_Colhida_ha',DATA.resumo.area_colhida],['Custo_Por_Saca',DATA.resumo.custo_saca],['Produtividade_Media_sc_ha',DATA.resumo.produtividade]]);
+  add('Colheita_Semanal',['Semana','Sacas'],DATA.semanal);
+  add('Variedades',['Variedade','Sacas'],DATA.variedades);
+  add('Operadores',['Operador','Equipe','Sacas'],DATA.operadores);
+  add('Classificacao',['Tipo','Percentual'],DATA.classificacao);
+  add('Insumos',['Insumo','Categoria','Quantidade','Unidade'],DATA.insumos);
+  add('Manutencao',['Equipamento','Detalhe','Status'],DATA.manutencao);
+  add('Talhoes',['Talhao','Produtividade_sc_ha','Variedade','Area_ha','Operador'],DATA.talhoes);
+  add('LeadTime',['Etapa','Descricao','Tempo_horas','Meta_horas'],DATA.leadtime);
+  XLSX.writeFile(wb,'modelo_painel_turmalina.xlsx');
+}
+
+/* ============ NAVEGAÇÃO ENTRE TELAS ============ */
+let currentScreen=1;
+const screenRenderers={1:()=>{renderKPIs();drawArea();},2:()=>{drawDonut();drawOperators();drawInputs();drawQuality();drawMaint();},3:()=>{drawTalhoes();},4:()=>{drawLeadtime();}};
+function replayCards(sec){sec.querySelectorAll('.card').forEach(c=>{c.style.animation='none';void c.offsetWidth;c.style.animation='';});}
+function showScreen(n,btn){
+  currentScreen=n;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+  const sec=document.getElementById('screen'+n);
+  sec.classList.add('active');
+  if(btn)btn.classList.add('on');else document.querySelectorAll('.tabs button')[n-1].classList.add('on');
+  (screenRenderers[n]||(()=>{}))();   // repõe os dados / refaz animações de barras
+  replayCards(sec);                    // re-executa a entrada dos cards
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.spark').forEach(drawSpark);renderAll();showScreen(1);});
+
+</script>
+</body>
+</html>
