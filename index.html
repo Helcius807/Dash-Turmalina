@@ -122,11 +122,10 @@
   .st-warn{color:var(--gold);background:rgba(237,194,120,.12);border:1px solid rgba(237,194,120,.25)}
   .st-crit{color:var(--terra);background:rgba(217,106,79,.13);border:1px solid rgba(217,106,79,.3)}
 
-  .talhoes{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+  .talhoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:7px}
   .talhao{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:.66rem;font-weight:600;color:rgba(20,15,10,.78);position:relative;transition:.18s;border:1px solid rgba(0,0,0,.18)}
   .talhao:hover{transform:scale(1.08);z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.5)}
-  .heat-scale{display:flex;align-items:center;gap:8px;margin-top:15px;font-size:.72rem;color:var(--dim)}
-  .heat-grad{height:9px;flex:1;border-radius:6px;background:linear-gradient(90deg,#5a4a32,#9bbd6c,#bcd98c)}
+  .heat-scale{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:15px;font-size:.72rem;color:var(--dim)}
 
   .qual{display:flex;flex-direction:column;gap:14px}
   .q-row{display:flex;flex-direction:column;gap:7px}
@@ -180,6 +179,22 @@
   .lttrack .meta-tick::after{content:'meta';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:.6rem;color:var(--gold);white-space:nowrap}
   .ltbar-row .vv{font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;min-width:78px;text-align:right}
 
+  /* --- Aba 4: separação Real x Simulado (classes exclusivas desta aba) --- */
+  .sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 2px}
+  .sec-head .n{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:.78rem;font-weight:600;background:rgba(240,222,196,.08);color:var(--dim)}
+  .sec-head .tt{font-family:'Fraunces',serif;font-size:1.06rem;font-weight:600;letter-spacing:-.01em}
+  .badge{font-size:.68rem;padding:4px 10px;border-radius:20px;font-weight:500;white-space:nowrap;letter-spacing:.02em}
+  .badge.real{color:var(--green-2);background:rgba(155,189,108,.13);border:1px solid rgba(155,189,108,.35)}
+  .badge.sim{color:var(--blue);background:rgba(111,169,201,.13);border:1px solid rgba(111,169,201,.45)}
+  .card.simulado{border-style:dashed;border-color:rgba(111,169,201,.35);background:linear-gradient(180deg,rgba(111,169,201,.05),var(--bg-2))}
+  .card.simulado .flow-node{border-top-color:var(--blue);border-style:dashed}
+  .card.simulado .flow-node.gargalo{border-top-color:var(--terra)}
+  .sim-nota{margin-top:16px;padding:13px 15px;border-radius:12px;background:rgba(240,222,196,.04);border:1px solid var(--line);font-size:.73rem;color:var(--dim-2);line-height:1.6}
+  .sim-nota b{color:var(--dim)}
+  .lt-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .lt-total .v{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:600;color:var(--blue)}
+  .lt-total .l{font-size:.78rem;color:var(--dim)}
+
   /* tabs / telas */
   .tabs{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:22px;width:fit-content;max-width:100%;overflow:auto}
   .tabs button{display:flex;align-items:center;gap:9px;background:none;border:none;color:var(--dim);font-family:inherit;font-size:.86rem;font-weight:500;padding:10px 18px;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap}
@@ -192,7 +207,7 @@
   @keyframes fadeScreen{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
   @media(max-width:1080px){.c3{grid-column:span 6}.c4{grid-column:span 6}.c5,.c6,.c7,.c8{grid-column:span 12}}
-  @media(max-width:640px){.c3,.c4{grid-column:span 12}.bar-row{grid-template-columns:96px 1fr auto}.talhoes{grid-template-columns:repeat(6,1fr)}}
+  @media(max-width:640px){.c3,.c4{grid-column:span 12}.bar-row{grid-template-columns:96px 1fr auto}.talhoes{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}}
 </style>
 </head>
 <body>
@@ -204,22 +219,22 @@
       <div><h1>Fazenda Turmalina</h1><div class="sub">Suiguem Agropecuária · Safra <b>2026/27</b></div></div>
     </div>
     <div class="controls">
-      <span class="pill tmpl" onclick="downloadTemplate()">⬇ Baixar modelo (.xlsx)</span>
-      <span class="pill import" onclick="document.getElementById('fileInput').click()">⬆ Importar Excel</span>
-      <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this.files[0])">
+      <span class="pill tmpl" onclick="downloadTemplate()">⬇ Exportar base tratada</span>
+      <span class="pill import" onclick="document.getElementById('fileInput').click()">⬆ Importar arquivos Aegro</span>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="handleFile(this.files)">
     </div>
   </header>
 
   <nav class="tabs">
     <button class="on" onclick="showScreen(1,this)"><span class="ix">1</span>Visão geral</button>
     <button onclick="showScreen(2,this)"><span class="ix">2</span>Produção &amp; operação</button>
-    <button onclick="showScreen(3,this)"><span class="ix">3</span>Talhões</button>
-    <button onclick="showScreen(4,this)"><span class="ix">4</span>Lead time</button>
+    <button onclick="showScreen(3,this)"><span class="ix">3</span>Quadras</button>
+    <button onclick="showScreen(4,this)"><span class="ix">4</span>Lead time da operação</button>
   </nav>
 
   <section class="screen active" id="screen1">
   <div class="databar" id="databar">
-    <span class="ico">●</span><span id="databarText">Exibindo <b>dados de exemplo</b>. Baixe o modelo, preencha com seus dados e reimporte para o painel ganhar vida.</span>
+    <span class="ico">●</span><span id="databarText">Dados reais do <b>Aegro</b> · Safra Café 25/26 (exportação de 21/07/2026). Para atualizar, importe os novos arquivos exportados do Aegro.</span>
   </div>
 
   <!-- KPIs -->
@@ -228,35 +243,35 @@
       <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1.5 11.5a1 1 0 0 1-1 .9H8.5a1 1 0 0 1-1-.9L6 8Z" stroke="#edc278" stroke-width="1.4"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="#e0913f" stroke-width="1.4"/></svg></div><span class="tag">acumulado</span></div>
       <div class="label">Sacas beneficiadas (60kg)</div>
       <div class="val" id="kpiSacas">0</div>
-      <span class="delta up">▲ 6,8% vs safra anterior</span>
-      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="3,5,4,7,8,11,10,14,17,19,22,28"></svg>
+      <span class="delta flat">● sem base no Aegro</span>
+      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none"></svg>
     </div>
     <div class="card c3 kpi" style="animation-delay:.07s">
       <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16c2-1 3-4 4-7s2-5 4-5 3 2 4 5 2 6 4 7" stroke="#9bbd6c" stroke-width="1.4" stroke-linecap="round"/><path d="M4 19h16" stroke="#9bbd6c" stroke-width="1.4" stroke-linecap="round"/></svg></div><span class="tag">sc / ha</span></div>
       <div class="label">Produtividade média</div>
       <div class="val" id="kpiProd">0<span class="u">sc/ha</span></div>
-      <span class="delta up">▲ 2,1 sc/ha</span>
-      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="14,16,15,18,17,20,22,21,24,26,25,28"></svg>
+      <span class="delta flat">● sem base no Aegro</span>
+      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none"></svg>
     </div>
     <div class="card c3 kpi" style="animation-delay:.12s">
       <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="#46b39a" stroke-width="1.4"/><path d="M3 9h18M8 4v16" stroke="#46b39a" stroke-width="1.2"/></svg></div><span class="tag">hectares</span></div>
       <div class="label">Área colhida / total</div>
       <div class="val" id="kpiArea">0<span class="u">/ 0 ha</span></div>
       <span class="delta flat" id="kpiAreaDelta">● — ha restantes</span>
-      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="2,6,9,12,15,18,20,23,26,28,30,32" data-color="#46b39a"></svg>
+      <svg class="spark" id="sparkArea" viewBox="0 0 120 34" preserveAspectRatio="none" data-color="#46b39a"></svg>
     </div>
     <div class="card c3 kpi" style="animation-delay:.17s">
-      <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" stroke="#e0913f" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="#e0913f" stroke-width="1.4"/></svg></div><span class="tag">R$ / sc</span></div>
-      <div class="label">Custo médio por saca</div>
+      <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" stroke="#e0913f" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="3" stroke="#e0913f" stroke-width="1.4"/></svg></div><span class="tag">R$ / ha</span></div>
+      <div class="label">Custo por hectare · parcial</div>
       <div class="val"><span class="u" style="margin:0 4px 0 0">R$</span><span id="kpiCusto">0</span></div>
-      <span class="delta down">▼ 4,2% acima do orçado</span>
-      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" data-spark="20,18,19,17,16,18,15,16,14,15,13,14" data-color="#d96a4f"></svg>
+      <span class="delta flat" id="kpiCustoDelta">● —</span>
+      <svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none"></svg>
     </div>
   </div>
 
   <div class="grid">
     <div class="card c5" style="animation-delay:.20s">
-      <div class="card-h"><div><div class="t">Progresso da colheita</div><div class="d">Colhido vs. estimativa total da safra</div></div><span class="tag">% concluído</span></div>
+      <div class="card-h"><div><div class="t">Progresso da colheita</div><div class="d">Área colhida vs. área total · área das quadras com colheita registrada</div></div><span class="tag">% concluído</span></div>
       <div class="harvest-wrap">
         <div class="gauge">
           <svg viewBox="0 0 120 120" width="150" height="150">
@@ -267,15 +282,15 @@
           <div class="pct"><div><b id="gaugePct">0%</b><span>colhido</span></div></div>
         </div>
         <div class="harvest-stats">
-          <div class="hstat"><div class="n" id="hsColhidas">0</div><div class="l">sacas colhidas</div></div>
-          <div class="hstat"><div class="n" id="hsAColher">0</div><div class="l">sacas a colher (est.)</div></div>
+          <div class="hstat"><div class="n" id="hsColhidas">0</div><div class="l">área colhida</div></div>
+          <div class="hstat"><div class="n" id="hsAColher">0</div><div class="l">área restante</div></div>
           <div class="hstat" style="grid-column:span 2"><div class="n" id="hsMeta">0 <span class="u">sacas · meta da safra</span></div><div class="hbar"><i id="hsBar" style="width:0%"></i></div></div>
         </div>
       </div>
     </div>
 
     <div class="card c7" style="animation-delay:.24s">
-      <div class="card-h"><div><div class="t">Ritmo de colheita por semana</div><div class="d">Sacas colhidas (barras) e acumulado (linha)</div></div><span class="tag">semanal</span></div>
+      <div class="card-h"><div><div class="t">Ritmo de colheita por semana</div><div class="d">Área colhida por semana (barras) e acumulado (linha) · somente operações de colheita</div></div><span class="tag">semanal</span></div>
       <svg id="areaChart" viewBox="0 0 700 220" width="100%" height="220" preserveAspectRatio="none"></svg>
       <div class="axis-x" id="areaAxis"></div>
     </div>
@@ -285,28 +300,32 @@
   <section class="screen" id="screen2">
   <div class="grid">
     <div class="card c4" style="animation-delay:.28s">
-      <div class="card-h"><div><div class="t">Produção por variedade</div><div class="d">Distribuição das sacas por cultivar</div></div></div>
+      <div class="card-h"><div><div class="t">Distribuição das atividades por operação</div><div class="d">Nº de atividades registradas no Aegro por tipo de operação</div></div></div>
       <div class="donut-wrap"><div class="donut"><svg viewBox="0 0 120 120" width="172" height="172" id="donut"></svg><div class="ctr"><div><b id="donutTotal">0</b><span>sacas</span></div></div></div><div class="legend" id="donutLegend"></div></div>
     </div>
 
     <div class="card c4" style="animation-delay:.32s">
-      <div class="card-h"><div><div class="t">Produtividade por operador</div><div class="d">Sacas colhidas no período</div></div><span class="tag">ranking</span></div>
+      <div class="card-h"><div><div class="t">Volume operacional por máquina</div><div class="d">Hectares-operação acumulados · atividades e horas</div></div><span class="tag">ranking</span></div>
       <div class="bars" id="operatorBars"></div>
     </div>
 
     <div class="card c4" style="animation-delay:.36s">
-      <div class="card-h"><div><div class="t">Tipo de café por classificação</div><div class="d">Bebida / peneira do lote beneficiado</div></div></div>
+      <div class="card-h"><div><div class="t">Representatividade do custo por categoria</div><div class="d">Participação (%) no custo realizado da safra</div></div></div>
       <div class="qual" id="quality"></div>
     </div>
 
     <div class="card c6" style="animation-delay:.40s">
-      <div class="card-h"><div><div class="t">Insumos aplicados na safra</div><div class="d">Fertilizantes e defensivos acumulados</div></div><span class="tag">consumo</span></div>
+      <div class="card-h"><div><div class="t">Insumos aplicados na safra</div><div class="d">Fertilizantes (acima) e defensivos (abaixo) · realizado</div></div><span class="tag">consumo</span></div>
       <div class="bars" id="inputBars"></div>
     </div>
 
-    <div class="card c6" style="animation-delay:.44s">
-      <div class="card-h"><div><div class="t">Manutenção de frota e equipamentos</div><div class="d">Status operacional · última revisão</div></div><span class="tag" id="maintCount">— ativos</span></div>
+    <div class="card c6" style="animation-delay:.44s;grid-row:span 2">
+      <div class="card-h"><div><div class="t">Manutenção de frota e equipamentos</div><div class="d">Aguardando integração de base de manutenção</div></div><span class="tag" id="maintCount">— ativos</span></div>
       <div class="maint" id="maint"></div>
+    </div>
+
+    <div class="card c6" style="animation-delay:.42s">
+      <div class="bars" id="inputBars2"></div>
     </div>
   </div>
   </section>
@@ -314,9 +333,9 @@
   <section class="screen" id="screen3">
   <div class="grid">
     <div class="card c12" style="animation-delay:.48s">
-      <div class="card-h"><div><div class="t">Mapa de produtividade por talhão</div><div class="d">Cada bloco = um talhão · cor indica sacas/ha (verde = melhor)</div></div><span class="tag" id="talhaoCount">— talhões</span></div>
+      <div class="card-h"><div><div class="t">Status da colheita por quadra</div><div class="d">Cada bloco = uma quadra · cor indica a situação da colheita</div></div><span class="tag" id="talhaoCount">— quadras</span></div>
       <div class="talhoes" id="talhoes"></div>
-      <div class="heat-scale"><span id="heatMin">baixa</span><div class="heat-grad"></div><span id="heatMax">alta</span></div>
+      <div class="heat-scale" id="statusLegend"></div>
       <div class="talhao-detail" id="talhaoDetail"></div>
     </div>
   </div>
@@ -324,26 +343,55 @@
 
   <section class="screen" id="screen4">
   <div class="grid">
-    <div class="card c12" style="animation-delay:.20s">
-      <div class="card-h"><div><div class="t">Lead time do processo pós-colheita</div><div class="d">Tempo médio que o café permanece em cada etapa</div></div><span class="tag">média</span></div>
-      <div class="lt-kpis" style="margin-bottom:20px">
-        <div class="lt-kpi"><div class="l">Tempo total médio (recebimento → benefício)</div><div class="v" id="ltTotal">0</div></div>
-        <div class="lt-kpi"><div class="l">Etapa gargalo</div><div class="v" id="ltGargalo" style="font-size:1.3rem">—</div></div>
-        <div class="lt-kpi"><div class="l">Aderência à meta</div><div class="v" id="ltAderencia">0</div></div>
-      </div>
-      <div class="flow" id="ltFlow"></div>
+
+    <!-- ===== 1 · HISTÓRICO ATÉ A COLHEITA — DADOS REAIS ===== -->
+    <div class="c12" style="margin-bottom:-4px">
+      <div class="sec-head"><span class="n">1</span><span class="tt">Histórico operacional até a colheita</span>
+        <span class="badge real">● Dados reais — histórico de atividades do Aegro</span></div>
     </div>
 
-    <div class="card c12" style="animation-delay:.30s">
-      <div class="card-h"><div><div class="t">Tempo por etapa vs. meta</div><div class="d">Barra = tempo médio real · traço = meta. Acima da meta indica gargalo a investigar.</div></div><span class="tag">gargalos</span></div>
+    <div class="card c12" style="animation-delay:.18s">
+      <div class="card-h"><div><div class="t">Sequência de operações na lavoura</div><div class="d">Correção/Preparo → Adubação → Capina → Pulverização/Tratos → Colheita · o valor mostrado é o intervalo até a operação seguinte, não a duração da atividade</div></div><span class="tag">datas reais</span></div>
+      <div class="lt-kpis" style="margin-bottom:20px">
+        <div class="lt-kpi"><div class="l">Intervalo médio entre operações</div><div class="v" id="ltTotal">0</div></div>
+        <div class="lt-kpi"><div class="l">Intervalo médio antes da colheita</div><div class="v" id="ltAntes" style="font-size:1.5rem">—</div></div>
+        <div class="lt-kpi"><div class="l">Maior intervalo identificado</div><div class="v" id="ltGargalo" style="font-size:1.2rem">—</div></div>
+      </div>
+      <div class="flow" id="ltFlow"></div>
+      <div class="sim-nota" style="border-style:solid">
+        <b>Como ler:</b> o intervalo é o tempo entre o <b>término</b> de uma operação e o <b>início</b> da operação seguinte na mesma quadra — representa a espera entre tratos, e não quanto tempo a operação levou para ser executada.
+      </div>
+    </div>
+
+    <div class="card c12" style="animation-delay:.26s">
+      <div class="card-h"><div><div class="t">Intervalo por operação vs. média</div><div class="d">Barra = intervalo médio real · traço = média geral da safra</div></div><span class="tag" id="ltBase">—</span></div>
       <div class="ltbars" id="ltBars"></div>
     </div>
+
+    <!-- ===== 2 · PÓS-COLHEITA — SIMULAÇÃO ===== -->
+    <div class="c12" style="margin:14px 0 -4px">
+      <div class="sec-head"><span class="n">2</span><span class="tt">Lead time pós-colheita · visão futura</span>
+        <span class="badge sim">◆ DADOS SIMULADOS — informações ainda não disponíveis no Aegro</span></div>
+    </div>
+
+    <div class="card c12 simulado" style="animation-delay:.34s">
+      <div class="card-h"><div><div class="t">Da colheita ao beneficiamento</div><div class="d">Demonstração de como o painel exibirá o tempo em cada etapa quando as datas forem registradas</div></div><span class="tag" style="color:var(--blue);border-color:rgba(111,169,201,.35)">simulação</span></div>
+      <div class="flow" id="posFlow"></div>
+      <div class="lt-total">
+        <span class="v" id="posTotal">—</span>
+        <span class="l">de lead time total simulado entre <b>Colheita</b> e <b>Beneficiamento</b> · maior permanência: <b id="posGargalo">—</b></span>
+      </div>
+      <div class="sim-nota">
+        <b>Para este cálculo passar a ser automático</b>, será necessário registrar por lote: lote/quadra de origem + data da colheita + data de recebimento + entrada e saída do terreiro ou via úmida + entrada e saída da secagem + entrada e saída da tulha/armazenagem + data do beneficiamento. Com esses carimbos, o tempo de cada etapa passa a ser calculado sozinho, substituindo os valores simulados acima.
+      </div>
+    </div>
+
   </div>
   </section>
 
   <div class="foot">
-    <span>Painel · conecte às bases <b>R1–R8</b> via importação de Excel ou ligue à sua planilha consolidada.</span>
-    <span id="footUpdate">Dados de exemplo · 01/06/2026</span>
+    <span>Painel alimentado por <b>Atividades</b>, <b>Insumos</b> e <b>Custos</b> do Aegro · indicadores sem base aparecem como “Sem informação na base”.</span>
+    <span id="footUpdate">Fonte: Aegro · 21/07/2026</span>
   </div>
 </div>
 
@@ -352,48 +400,84 @@ const fmt = n => Math.round(n).toLocaleString('pt-BR');
 const fmt1 = n => n.toFixed(1).replace('.',',');
 const PALETTE=['#e0913f','#9bbd6c','#edc278','#46b39a','#6fa9c9','#d96a4f','#bcd98c','#c79a5b'];
 
-/* ============ DATA (defaults = exemplo) ============ */
-const DATA = {
-  resumo:{ meta_sacas:12500, area_total:480, area_colhida:322, custo_saca:486, produtividade:38.4 },
-  semanal:[['S1',180],['S2',260],['S3',340],['S4',420],['S5',510],['S6',640],['S7',720],['S8',810],['S9',760],['S10',690],['S11',560],['S12',430]],
-  variedades:[['Catuaí Vermelho',2780],['Mundo Novo',2120],['Catuaí Amarelo',1480],['Bourbon Amarelo',960],['Acaiá',680],['Topázio',400]],
-  operadores:[['Joaquim Pereira','Colhedora 02',1420],['Sebastião Alves','Colhedora 01',1280],['Marcos Vinícius','Manual · Turma A',980],['Antônio Carlos','Manual · Turma B',870],['Rafael Moreira','Colhedora 03',760],['Edson Ribeiro','Manual · Turma C',610]],
-  classificacao:[['Bebida Mole (pen. 17/18)',34],['Apenas Mole (pen. 16)',28],['Café Duro',21],['Riado / Rio',11],['Refugo / escolha',6]],
-  insumos:[['NPK 20-05-20','Adubo cobertura',142,'t'],['Ureia','Nitrogênio',86,'t'],['Calcário dolomítico','Correção de solo',210,'t'],['Cloreto de potássio','Potássio',58,'t'],['Fungicida (cobre)','Controle ferrugem',3200,'L'],['Herbicida','Manejo de plantas',1850,'L']],
-  manutencao:[['Trator John Deere 5078E','Última revisão 18/05 · 1.240h','Operacional'],['Colhedora K3 Millennium','Troca de filtros pendente','Atenção'],['Secador rotativo SR-2','Falha no queimador · 28/05','Parado'],['Trator Massey 4275','Última revisão 02/06 · 890h','Operacional'],['Colhedora K3 (unid. 02)','Revisão programada 10/06','Agendado'],['Secador rotativo SR-1','Última revisão 21/05','Operacional']],
-  talhoes:(()=>{const V=['Catuaí Vermelho','Mundo Novo','Catuaí Amarelo','Bourbon Amarelo','Acaiá','Topázio'];const O=['Joaquim Pereira','Sebastião Alves','Rafael Moreira','Marcos Vinícius','Antônio Carlos','Edson Ribeiro'];let a=[];for(let i=1;i<=24;i++){a.push(['T'+i,18+Math.round(Math.random()*34),V[i%V.length],8+Math.round(Math.random()*22),O[i%O.length]]);}return a;})(),
-  leadtime:[
-    ['Recebimento','Pesagem e descarregamento',5,4],
-    ['Terreiro / Via úmida','Lavagem, descascamento e secagem inicial',168,120],
-    ['Secador','Secagem mecânica até o ponto de armazenagem',30,36],
-    ['Tulha','Repouso / descanso do café',96,96],
-    ['Beneficiamento','Rebenefício, classificação e ensaque',9,8]
-  ]
+/* ============================================================
+   CAMADA 1 · BASE_DASHBOARD — dados padronizados do Aegro
+   Preenchido a partir de: Atividades, Insumos e Custos (Aegro).
+   Ao importar novos arquivos, montarBase() reconstrói este objeto.
+   ============================================================ */
+let BASE_DASHBOARD = {
+  fonte:'Aegro · Safra Café 25/26 · exportado em 21/07/2026',
+  resumo:{"areaTotal": 630.71, "areaColhida": 156.24, "pctColhido": 24.8, "areaRestante": 474.47, "quadras": 56, "quadrasColhidas": 15, "atividades": 460, "custoTotal": 1752781.2, "custoHa": 2764.6},
+  semanal:[["15/06", 32.45, 3], ["22/06", 43.31, 4], ["29/06", 53.8, 6], ["06/07", 26.68, 2]],
+  sparkArea:[32.45, 75.76, 129.56, 156.24],
+  operacoes:[["Capina", 270, 2214.37], ["Adubação", 114, 1053.69], ["Outras", 39, 335.17], ["Colheita", 15, 156.24], ["Correção de solo", 13, 107.3], ["Aplicação / Pulverização", 9, 91.37]],
+  custoCategorias:[["Fertilizantes", 68.6, 1203256.52], ["Combustíveis", 10.1, 177518.78], ["Inseticida", 9.8, 171117.44], ["Fungicida", 4.0, 70455.8], ["Herbicida", 3.8, 66077.4], ["Adjuvante", 0.9, 16601.8], ["Serviços Tercerizados", 0.7, 13000.0]],
+  operadores:[["TRATOR 19", 1057.84, 83, 457.2], ["TRATOR 22", 783.76, 87, 381.7], ["TRATOR 15", 775.08, 64, 394.1], ["TRATOR 08", 756.31, 66, 366.2], ["TRATOR 17", 738.23, 71, 443.4], ["TRATOR 05", 692.45, 61, 345.1], ["TRATOR 23", 685.78, 67, 480.8], ["TRATOR 06", 684.34, 57, 364.7], ["TRATOR 10", 525.57, 44, 253.6], ["TRATOR 20", 425.81, 58, 316.0], ["TRATOR 21", 397.91, 33, 148.4], ["TRATOR 18", 351.46, 63, 353.7], ["TRATOR 14", 318.78, 54, 209.8], ["TRATOR 09", 187.84, 16, 85.6], ["COLHETADEIRA 06", 140.99, 12, 228.1], ["TRATOR 02", 15.91, 1, 5.0], ["TRATOR 13", 1.0, 2, 13.2]],
+  fertilizantes:[["PALHA CAFE", "Fertilizantes", 153550.0, "kg"], ["GESSO AGRÍCOLA", "Fertilizantes", 73978.13, "kg"], ["OXIDO DE MAGNESIO", "Fertilizantes", 32046.57, "kg"], ["NITRATO DE AMONIO", "Fertilizantes", 8000.0, "kg"], ["ADUBO MULTFERTIL 26.00.00", "Fertilizantes", 8000.0, "kg"], ["20-00-20 NITRATO", "Fertilizantes", 1.5, "t"]],
+  defensivos:[["ZAAP QI", "Herbicidas", 1219.18, "L"], ["AUREO", "Adjuvantes", 510.87, "L"], ["GRASIDIM", "Herbicidas", 495.9, "L"], ["AFIADO", "Inseticidas", 308.47, "L"], ["SUNGAIN XTRA; MAGMA 800 WG;", "Herbicidas", 253.53, "kg"], ["RIMON SUPRA 01 LITRO", "Inseticidas", 216.61, "L"]],
+  quadras:[["A1-Q01", 15.91, "Não iniciada", "ADUBAÇÃO ORGÂNICA", "25/05/2026", 12], ["A1-Q02", 3.62, "Colhida", "Colheita mecânica de café", "30/06/2026", 8], ["A1-Q03", 5.35, "Não iniciada", "Capina mecânica", "27/05/2026", 8], ["A1-Q04", 18.59, "Não iniciada", "Capina mecânica", "26/05/2026", 8], ["A1-Q05A", 5.37, "Colhida", "Colheita mecânica de café", "29/06/2026", 11], ["A1-Q05B", 9.81, "Não iniciada", "CAPINA QUIMICA", "28/04/2026", 5], ["A1-Q06", 15.0, "Não iniciada", "CAPINA QUIMICA", "27/04/2026", 6], ["A1-Q06A", 1.12, "Não iniciada", "Limpeza carreadores", "22/04/2026", 6], ["A1-Q07", 16.1, "Não iniciada", "CAPINA QUIMICA", "27/04/2026", 6], ["A1-Q08", 14.53, "Não iniciada", "Capina Manual", "12/05/2026", 7], ["A1-Q09", 13.97, "Não iniciada", "Limpeza carreadores", "22/04/2026", 6], ["A1-Q10", 13.77, "Não iniciada", "Limpeza carreadores", "22/04/2026", 6], ["A1-Q11", 11.47, "Não iniciada", "Adubação Foliar", "08/05/2026", 7], ["A1-Q12", 21.68, "Não iniciada", "Capina mecânica", "27/05/2026", 8], ["A1-Q13", 14.36, "Não iniciada", "Limpeza Terreirão Café", "03/06/2026", 10], ["A1-Q14", 1.86, "Não iniciada", "Limpeza carreadores", "22/04/2026", 6], ["A2- Q09A", 2.6, "Não iniciada", "Capina mecânica", "21/07/2026", 14], ["A2- Q09B", 2.3, "Não iniciada", "Capina mecânica", "21/07/2026", 13], ["A2-Q01", 14.35, "Não iniciada", "Capina mecânica", "27/05/2026", 12], ["A2-Q02", 10.28, "Colhida", "Colheita mecânica de café", "22/06/2026", 7], ["A2-Q03", 5.25, "Colhida", "Colheita mecânica de café", "01/07/2026", 6], ["A2-Q04", 13.42, "Colhida", "Colheita mecânica de café", "30/06/2026", 7], ["A2-Q05", 12.89, "Colhida", "Colheita mecânica de café", "26/06/2026", 7], ["A2-Q06", 8.74, "Colhida", "Colheita mecânica de café", "24/06/2026", 9], ["A2-Q07", 11.4, "Colhida", "Colheita mecânica de café", "24/06/2026", 10], ["A2-Q08", 18.97, "Colhida", "Colheita mecânica de café", "19/06/2026", 9], ["A2-Q12", 4.75, "Colhida", "Colheita mecânica de café", "17/06/2026", 9], ["A2-Q13", 8.73, "Colhida", "Colheita mecânica de café", "17/06/2026", 9], ["A3-Q01", 12.08, "Não iniciada", "Capina mecânica", "01/06/2026", 5], ["A3-Q02", 12.88, "Não iniciada", "Capina mecânica", "03/06/2026", 7], ["A3-Q03", 12.19, "Não iniciada", "Capina mecânica", "04/06/2026", 6], ["A3-Q04", 17.63, "Não iniciada", "Capina mecânica", "08/06/2026", 7], ["A3-Q05", 23.12, "Não iniciada", "Capina mecânica", "09/06/2026", 7], ["A3-Q07", 2.8, "Não iniciada", "Capina mecânica", "23/04/2026", 5], ["A3-Q08", 18.2, "Não iniciada", "Manutençao Embarcadouro de Café", "21/07/2026", 11], ["A3-Q09", 19.56, "Não iniciada", "Adubação Foliar", "30/04/2026", 8], ["A3-Q10", 16.16, "Não iniciada", "Adubação Foliar", "29/04/2026", 8], ["A3-Q11", 7.59, "Não iniciada", "Capina mecânica", "08/05/2026", 1], ["A3-Q12", 20.2, "Não iniciada", "Capina mecânica", "08/05/2026", 2], ["A3-Q13", 18.25, "Não iniciada", "Capina mecânica", "14/05/2026", 2], ["A4-Q01", 20.42, "Colhida", "Colheita mecânica de café", "10/07/2026", 7], ["A4-Q02", 16.63, "Colhida", "Colheita mecânica de café", "03/07/2026", 7], ["A4-Q03", 9.51, "Colhida", "Colheita mecânica de café", "03/07/2026", 8], ["Fazenda Condor - Q01", 8.64, "Não iniciada", "Capina mecânica", "20/05/2026", 12], ["Fazenda Condor - Q02", 12.23, "Não iniciada", "Capina mecânica", "23/05/2026", 11], ["Fazenda Condor - Q03", 6.26, "Colhida", "Colheita mecânica de café", "08/07/2026", 10], ["Fazenda Condor - Q04", 12.07, "Não iniciada", "Capina mecânica", "25/05/2026", 13], ["Fazenda Condor - Q10", 2.7, "Não iniciada", "Manutenção Irrigação", "22/05/2026", 10], ["Fazenda Condor - Q11", 4.0, "Não iniciada", "Capina mecânica", "03/06/2026", 11], ["Fazenda Condor - Q5", 13.28, "Não iniciada", "Capina mecânica", "01/06/2026", 11], ["Fazenda Condor - Q6", 8.92, "Não iniciada", "Capina mecânica", "03/06/2026", 11], ["Fazenda Condor - Q7", 11.12, "Não iniciada", "Capina mecânica", "26/05/2026", 9], ["Fazenda Condor - Q8", 6.56, "Não iniciada", "Outro", "27/05/2026", 9], ["Fazenda Condor - Q9", 7.19, "Não iniciada", "Capina mecânica", "28/05/2026", 10], ["Fazenda Condor Q12", 12.0, "Não iniciada", "Capina mecânica", "25/05/2026", 10], ["Fazenda Condor Q14", 2.33, "Não iniciada", "Manutenção Irrigação", "22/05/2026", 10]],
+  leadtimeFluxo:[["Correção / Preparo", 19, 11.1, 16], ["Adubação", 114, 11.1, 101], ["Capina", 270, 10.8, 157], ["Pulverização / Tratos", 36, 7.5, 24], ["Colheita", 15, null, 0]],
+  ltAntesColheita:26.1, ltAntesN:15,
+  ltGeral:10.8, ltTransicoes:300,
+  ltMaiorInd:58, ltMaiorPar:["CAPINA QUIMICA", "Colheita mecânica de café"],
+  leadtime:[["Capina mecânica", "intervalo até a próxima operação", 11.1, 95], ["Adubação Foliar", "intervalo até a próxima operação", 11.4, 88], ["CAPINA QUIMICA", "intervalo até a próxima operação", 11.4, 56], ["Correção Solo", "intervalo até a próxima operação", 12.4, 13], ["ADUBAÇÃO VIA SOLO", "intervalo até a próxima operação", 8.4, 12], ["Limpeza carreadores", "intervalo até a próxima operação", 7.2, 12]],
+  indisponiveis:['sacas','produtividade','custoSaca','variedades','classificacao','manutencao']
 };
+const SEM_BASE='Sem informação na base';
+
+/* ============================================================
+   CAMADA 2 · BASE_DASHBOARD -> DATA (estrutura original mantida)
+   ============================================================ */
+const DATA = { resumo:{}, semanal:[], variedades:[], operadores:[], classificacao:[],
+               insumos:[], manutencao:[], talhoes:[], leadtime:[] };
+
+
+function baseParaDATA(){
+  const B=BASE_DASHBOARD, r=B.resumo||{};
+  DATA.resumo={ area_total:r.areaTotal||0, area_colhida:r.areaColhida||0,
+    pct_colhido:r.pctColhido||0, area_restante:r.areaRestante||0,
+    quadras:r.quadras||0, quadras_colhidas:r.quadrasColhidas||0, atividades:r.atividades||0,
+    custo_total:r.custoTotal||0, custo_ha:r.custoHa||0,
+    meta_sacas:null, custo_saca:null, produtividade:null };
+  DATA.semanal=(B.semanal||[]).slice();
+  DATA.operadores=(B.operadores||[]).map(o=>[o[0], o[2]+' atividades · '+fmt1(o[3]).replace(',0','')+' h', o[1]]);
+  DATA.insumos=[].concat((B.fertilizantes||[]).map(i=>[i[0],i[1],i[2],i[3],'Fertilizante']),
+                         (B.defensivos||[]).map(i=>[i[0],i[1],i[2],i[3],'Defensivo']));
+  DATA.talhoes=(B.quadras||[]).slice();
+  DATA.leadtime=(B.leadtime||[]).slice();
+  DATA.variedades=(B.operacoes||[]).map(o=>[o[0],o[1]]);        // atividades por operação
+  DATA.classificacao=(B.custoCategorias||[]).map(c=>[c[0],c[1],c[2]]); // participação (%) + valor R$
+  DATA.manutencao=[];                                            // sem base no Aegro
+}
 
 /* ============ RENDER ============ */
+const semBase=(txt)=>'<span class="u" style="font-size:.8rem;margin:0;letter-spacing:0">'+(txt||SEM_BASE)+'</span>';
+
 function renderKPIs(){
   const r=DATA.resumo;
-  const colhidas=DATA.semanal.reduce((s,x)=>s+(+x[1]||0),0) || 0;
-  const meta=r.meta_sacas||colhidas;
-  const pct=meta? Math.round(colhidas/meta*100):0;
-  const restante=Math.max(meta-colhidas,0);
-  document.getElementById('kpiSacas').textContent=fmt(colhidas);
-  document.getElementById('kpiProd').innerHTML=fmt1(r.produtividade||0)+'<span class="u">sc/ha</span>';
-  document.getElementById('kpiArea').innerHTML=fmt(r.area_colhida||0)+'<span class="u">/ '+fmt(r.area_total||0)+' ha</span>';
-  document.getElementById('kpiAreaDelta').textContent='● '+fmt((r.area_total||0)-(r.area_colhida||0))+' ha restantes';
-  document.getElementById('kpiCusto').textContent=fmt(r.custo_saca||0);
-  // gauge + harvest
+  // KPI 1 e 2 — sem base (não há produção em sacas nos arquivos do Aegro)
+  document.getElementById('kpiSacas').innerHTML=semBase();
+  document.getElementById('kpiProd').innerHTML=semBase();
+  // KPI 3 — área colhida / total (real)
+  document.getElementById('kpiArea').innerHTML=fmt(r.area_colhida)+'<span class="u">/ '+fmt(r.area_total)+' ha</span>';
+  document.getElementById('kpiAreaDelta').textContent='● '+fmt(r.area_restante)+' ha restantes';
+  // KPI 4 — custo por hectare (real) + total
+  document.getElementById('kpiCusto').textContent=fmt(r.custo_ha);
+  const dc=document.getElementById('kpiCustoDelta');
+  if(dc) dc.textContent='● total R$ '+(r.custo_total/1e6).toFixed(2).replace('.',',')+' mi · sem mão de obra';
+  // Gauge / progresso — por ÁREA (quadra fechada)
+  const pct=Math.round(r.pct_colhido);
   document.getElementById('gaugePct').textContent=pct+'%';
-  document.getElementById('hsColhidas').textContent=fmt(colhidas);
-  document.getElementById('hsAColher').textContent=fmt(restante);
-  document.getElementById('hsMeta').innerHTML=fmt(meta)+' <span class="u">sacas · meta da safra</span>';
+  document.getElementById('hsColhidas').innerHTML=fmt1(r.area_colhida).replace(',0','')+' <span class="u">ha</span>';
+  document.getElementById('hsAColher').innerHTML=fmt1(r.area_restante).replace(',0','')+' <span class="u">ha</span>';
+  document.getElementById('hsMeta').innerHTML=fmt1(r.area_total).replace(',0','')+' <span class="u">ha · '+r.quadras+' quadras · '+fmt(r.atividades)+' atividades</span>';
   const arc=document.getElementById('gaugeArc');const circ=2*Math.PI*50;
   arc.style.transition='stroke-dashoffset 1.2s cubic-bezier(.2,.7,.3,1)';
   requestAnimationFrame(()=>{arc.style.strokeDashoffset=circ*(1-pct/100);document.getElementById('hsBar').style.width=pct+'%';});
 }
 
 function drawSpark(svg){
+  if(!svg.dataset.spark){svg.innerHTML='';return;}
   const pts=svg.dataset.spark.split(',').map(Number);const color=svg.dataset.color||'#edc278';
   const max=Math.max(...pts),min=Math.min(...pts);const W=120,H=34,pad=3;
   const x=i=>i/(pts.length-1)*W,y=v=>H-pad-((v-min)/(max-min||1))*(H-pad*2);
@@ -402,163 +486,459 @@ function drawSpark(svg){
   svg.innerHTML=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H} Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
+/* Ritmo semanal — hectares trabalhados (barras) e acumulado (linha) */
 function drawArea(){
-  const rows=DATA.semanal;const labels=rows.map(r=>r[0]);const weekly=rows.map(r=>+r[1]||0);
-  const W=700,H=220,pad=24,bw=W/weekly.length,maxW=Math.max(...weekly,1);
+  const rows=(DATA.semanal||[]);
+  if(!rows.length){document.getElementById('areaChart').innerHTML='';
+    document.getElementById('areaAxis').innerHTML='<span class="td-hint">'+SEM_BASE+'</span>';return;}
+  const labels=rows.map(r=>r[0]);const weekly=rows.map(r=>+r[1]||0);
+  const W=700,H=220,pad=24,bw=W/Math.max(weekly.length,1),maxW=Math.max(...weekly,1);
   let cum=[],acc=0;weekly.forEach(v=>{acc+=v;cum.push(acc)});const maxC=Math.max(...cum,1);
   let bars='';weekly.forEach((v,i)=>{const h=(v/maxW)*(H-pad*2)*0.85;bars+=`<rect x="${i*bw+bw*0.22}" y="${H-pad-h}" width="${bw*0.56}" height="${h}" rx="4" fill="url(#bg2)" opacity="0"><animate attributeName="opacity" to="1" dur=".5s" begin="${i*0.05}s" fill="freeze"/></rect>`;});
   const lx=i=>i*bw+bw/2,ly=v=>H-pad-(v/maxC)*(H-pad*2);
   let dl='M'+lx(0)+' '+ly(cum[0]);for(let i=1;i<cum.length;i++)dl+=' L'+lx(i)+' '+ly(cum[i]);
   let dots='';cum.forEach((v,i)=>{dots+=`<circle cx="${lx(i)}" cy="${ly(v)}" r="3" fill="#15100c" stroke="#edc278" stroke-width="2"/>`});
-  document.getElementById('areaChart').innerHTML=`<defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46b39a"/><stop offset="1" stop-color="#46b39a" stop-opacity=".25"/></linearGradient><linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0913f"/><stop offset="1" stop-color="#edc278"/></linearGradient></defs>${[0.25,0.5,0.75].map(f=>`<line x1="0" x2="${W}" y1="${pad+(H-pad*2)*f}" y2="${pad+(H-pad*2)*f}" stroke="rgba(240,222,196,.05)"/>`).join('')}${bars}<path d="${dl}" fill="none" stroke="url(#ln)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2000" stroke-dashoffset="2000"><animate attributeName="stroke-dashoffset" to="0" dur="1.4s" fill="freeze" calcMode="spline" keySplines=".2 .7 .3 1" keyTimes="0;1" values="2000;0"/></path>${dots}`;
-  document.getElementById('areaAxis').innerHTML=labels.map(l=>`<span>${l}</span>`).join('');
+  // rótulo de hectares sobre cada barra (contra-escala p/ preserveAspectRatio="none")
+  const svgEl=document.getElementById('areaChart');
+  const px=svgEl.getBoundingClientRect().width||W, kx=(px/W)||1;
+  let vals='';weekly.forEach((v,i)=>{const hb=(v/maxW)*(H-pad*2)*0.85;
+    vals+=`<g transform="translate(${lx(i)},${H-pad-hb-6}) scale(${(1/kx).toFixed(4)},1)"><text x="0" y="0" text-anchor="middle" font-family="Sora,sans-serif" font-size="10.5" font-weight="600" fill="#bcd98c" opacity="0">${v.toFixed(2).replace('.',',')} ha<animate attributeName="opacity" to="1" dur=".5s" begin="${(i*0.05+0.35).toFixed(2)}s" fill="freeze"/></text></g>`;});
+  document.getElementById('areaChart').innerHTML=`<defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46b39a"/><stop offset="1" stop-color="#46b39a" stop-opacity=".25"/></linearGradient><linearGradient id="ln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0913f"/><stop offset="1" stop-color="#edc278"/></linearGradient></defs>${[0.25,0.5,0.75].map(f=>`<line x1="0" x2="${W}" y1="${pad+(H-pad*2)*f}" y2="${pad+(H-pad*2)*f}" stroke="rgba(240,222,196,.05)"/>`).join('')}${bars}<path d="${dl}" fill="none" stroke="url(#ln)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2000" stroke-dashoffset="2000"><animate attributeName="stroke-dashoffset" to="0" dur="1.4s" fill="freeze" calcMode="spline" keySplines=".2 .7 .3 1" keyTimes="0;1" values="2000;0"/></path>${dots}${vals}`;
+  const step=labels.length>14?2:1;
+  document.getElementById('areaAxis').innerHTML=labels.map((l,i)=>`<span>${i%step?'':l}</span>`).join('');
 }
 
+/* Variedades — sem base */
 function drawDonut(){
   const data=DATA.variedades.map((d,i)=>({nm:d[0],v:+d[1]||0,c:PALETTE[i%PALETTE.length]}));
+  const wrap=document.querySelector('.donut-wrap');
+  if(!data.length){
+    document.getElementById('donut').innerHTML='<circle cx="60" cy="60" r="46" fill="none" stroke="rgba(240,222,196,.08)" stroke-width="13"/>';
+    document.getElementById('donutTotal').innerHTML='<span style="font-size:.8rem;color:var(--dim-2)">—</span>';
+    document.getElementById('donutLegend').innerHTML='<div class="td-hint">'+SEM_BASE+'</div>';
+    return;
+  }
   const total=data.reduce((s,d)=>s+d.v,0)||1;const r=46,circ=2*Math.PI*r;let off=0,svg='';
   data.forEach((d,i)=>{const len=d.v/total*circ;svg+=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${d.c}" stroke-width="13" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)" opacity="0"><animate attributeName="opacity" to="1" dur=".4s" begin="${i*0.08}s" fill="freeze"/></circle>`;off+=len;});
   document.getElementById('donut').innerHTML=svg;
   document.getElementById('donutTotal').textContent=fmt(total);
+  const ctr=document.querySelector('.donut .ctr span'); if(ctr) ctr.textContent='atividades';
   document.getElementById('donutLegend').innerHTML=data.map(d=>`<div class="lg-row"><span class="sw" style="background:${d.c}"></span><span class="nm">${d.nm}</span><span class="vv"><b>${fmt(d.v)}</b> · ${Math.round(d.v/total*100)}%</span></div>`).join('');
 }
 
+/* Operadores — máquinas: área trabalhada (ha) */
 function drawOperators(){
-  const ops=DATA.operadores.map((o,i)=>({nm:o[0],sub:o[1]||'',v:+o[2]||0,c:PALETTE[i%PALETTE.length]})).sort((a,b)=>b.v-a.v);
+  const ops=DATA.operadores.map((o,i)=>({nm:o[0],sub:o[1]||'',v:+o[2]||0,c:PALETTE[i%PALETTE.length]})).sort((a,b)=>b.v-a.v).slice(0,8);
   const max=Math.max(...ops.map(o=>o.v),1);
-  document.getElementById('operatorBars').innerHTML=ops.map((o,i)=>`<div class="bar-row"><div class="nm">${o.nm}<small>${o.sub}</small></div><div class="track"><i style="width:${o.v/max*100}%;background:${o.c};animation-delay:${i*.08}s"></i></div><span class="vv">${fmt(o.v)}</span></div>`).join('');
+  document.getElementById('operatorBars').innerHTML=ops.length?ops.map((o,i)=>`<div class="bar-row"><div class="nm">${o.nm}<small>${o.sub}</small></div><div class="track"><i style="width:${o.v/max*100}%;background:${o.c};animation-delay:${i*.08}s"></i></div><span class="vv">${fmt(o.v)} ha</span></div>`).join(''):'<div class="td-hint">'+SEM_BASE+'</div>';
 }
 
+/* Insumos — Fertilizantes (card 1) e Defensivos (card 2) */
 function drawInputs(){
-  const ins=DATA.insumos.map((o,i)=>({nm:o[0],sub:o[1]||'',v:+o[2]||0,u:o[3]||'',c:PALETTE[i%PALETTE.length]}));
-  const max=Math.max(...ins.map(o=>o.v),1);
-  document.getElementById('inputBars').innerHTML=ins.map((o,i)=>`<div class="bar-row"><div class="nm">${o.nm}<small>${o.sub}</small></div><div class="track"><i style="width:${o.v/max*100}%;background:${o.c};animation-delay:${i*.07}s"></i></div><span class="vv">${fmt(o.v)} ${o.u}</span></div>`).join('');
+  // padroniza SOMENTE unidades de massa para kg (t x1000, g /1000). Litros permanecem em L.
+  const padr=(v,u)=>{const un=(u||'').toString().trim();
+    if(/^t$/i.test(un))  return [v*1000,'kg'];
+    if(/^g$/i.test(un))  return [v/1000,'kg'];
+    return [v,un];};
+  const all=DATA.insumos.map((o,i)=>{const p=padr(+o[2]||0,o[3]);
+    return {nm:o[0],sub:o[1]||'',v:p[0],u:p[1],g:o[4]||'',c:PALETTE[i%PALETTE.length]};});
+  const row=(o,i)=>`<div class="bar-row"><div class="nm">${o.nm}<small>${o.sub}</small></div><div class="track"><i style="width:${o.v/o._mx*100}%;background:${o.c};animation-delay:${i*.07}s"></i></div><span class="vv">${fmt(o.v)} ${o.u}</span></div>`;
+  const render=(id,arr)=>{const el=document.getElementById(id);if(!el)return;
+    if(!arr.length){el.innerHTML='<div class="td-hint">'+SEM_BASE+'</div>';return;}
+    const mxU={};arr.forEach(o=>{mxU[o.u]=Math.max(mxU[o.u]||0,o.v)});
+    arr.forEach(o=>o._mx=mxU[o.u]||1);
+    el.innerHTML=arr.map(row).join('');};
+  render('inputBars', all.filter(o=>o.g==='Fertilizante'));
+  render('inputBars2', all.filter(o=>o.g==='Defensivo'));
 }
 
+/* Classificação — sem base */
 function drawQuality(){
-  const q=DATA.classificacao.map(d=>({nm:d[0],v:+d[1]||0}));
+  const q=DATA.classificacao.map(d=>({nm:d[0],v:+d[1]||0,r:(d[2]==null?null:+d[2])}));
   const cols=['#bcd98c','#9bbd6c','#edc278','#e0913f','#d96a4f','#46b39a','#6fa9c9'];
-  document.getElementById('quality').innerHTML=q.map((d,i)=>`<div class="q-row"><div class="head"><span>${d.nm}</span><span class="vv">${fmt1(d.v).replace(',0','')}%</span></div><div class="track"><i style="width:${d.v}%;background:${cols[i%cols.length]};animation-delay:${i*.08}s"></i></div></div>`).join('');
+  const mx=Math.max(...q.map(d=>d.v),1);
+  const brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('quality').innerHTML=q.length?q.map((d,i)=>`<div class="q-row"><div class="head"><span>${d.nm}</span><span class="vv">${fmt1(d.v).replace(',0','')}%<small style="display:block;font-weight:400;color:var(--dim);font-size:.7rem">${d.r==null?'':brl(d.r)}</small></span></div><div class="track"><i style="width:${d.v/mx*100}%;background:${cols[i%cols.length]};animation-delay:${i*.08}s"></i></div></div>`).join(''):'<div class="td-hint">'+SEM_BASE+'</div>';
 }
 
 function statusClass(s){const n=norm(s);if(/operac|ok|ativo/.test(n))return'st-ok';if(/parad|critic|falh|quebr/.test(n))return'st-crit';return'st-warn';}
 function maintIcon(nm){const n=norm(nm);if(/colhed/.test(n))return'<rect x="4" y="7" width="16" height="9" rx="2" stroke="#9bbd6c" stroke-width="1.3" fill="none"/><circle cx="8" cy="18" r="1.6" stroke="#9bbd6c" stroke-width="1.3"/><circle cx="16" cy="18" r="1.6" stroke="#9bbd6c" stroke-width="1.3"/>';if(/secad/.test(n))return'<circle cx="12" cy="12" r="7" stroke="#46b39a" stroke-width="1.3" fill="none"/><path d="M12 8v4l3 2" stroke="#46b39a" stroke-width="1.3"/>';return'<path d="M4 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM6 15V9h5l2 4h1" stroke="#edc278" stroke-width="1.3" fill="none"/>';}
 function drawMaint(){
-  const list=DATA.manutencao;
+  const list=DATA.manutencao||[];
+  if(!list.length){
+    document.getElementById('maint').innerHTML='<div class="td-hint">Dados de manutenção ainda não integrados.</div>';
+    document.getElementById('maintCount').textContent='sem base';
+    return;
+  }
   document.getElementById('maint').innerHTML=list.map(m=>`<div class="m-row"><div class="m-ic"><svg viewBox="0 0 24 24">${maintIcon(m[0])}</svg></div><div class="info"><div class="a">${m[0]}</div><div class="b">${m[1]||''}</div></div><span class="status ${statusClass(m[2])}">${m[2]}</span></div>`).join('');
   document.getElementById('maintCount').textContent=list.length+' ativos';
 }
 
-function mix(a,b,k){return a.map((x,i)=>Math.round(x+(b[i]-x)*k)).join(',')}
-function drawTalhoes(){
-  const rows=DATA.talhoes.map(t=>({nm:t[0],v:+t[1]||0,variedade:t[2]||'—',area:+t[3]||0,operador:t[4]||'—'}));
-  TALHOES=rows;
-  const vals=rows.map(r=>r.v);const mn=Math.min(...vals),mx=Math.max(...vals);
-  document.getElementById('talhoes').innerHTML=rows.map((r,i)=>{
-    const t=mx>mn?(r.v-mn)/(mx-mn):.5;let c=t<0.5?mix([90,74,50],[155,189,108],t/0.5):mix([155,189,108],[188,217,140],(t-0.5)/0.5);
-    return `<div class="talhao" data-i="${i}" onclick="selectTalhao(${i})" style="background:rgb(${c})" title="${r.nm} · ${r.v} sc/ha">${r.nm}</div>`;
-  }).join('');
-  document.getElementById('talhaoCount').textContent=rows.length+' talhões';
-  document.getElementById('heatMin').textContent='baixa ('+mn+' sc/ha)';
-  document.getElementById('heatMax').textContent='alta ('+mx+' sc/ha)';
-  document.getElementById('talhaoDetail').innerHTML='<div class="td-hint">↑ Clique em um talhão para ver os detalhes da área aqui.</div>';
-}
+/* ---------- QUADRAS: cor = status operacional ---------- */
+const ST_COR={'Colhida':'#9bbd6c','Em andamento':'#edc278','Não iniciada':'#7d7365'};
+function quadraLabel(nm){return nm.replace(/Fazenda\s*Condor/i,'FC').replace(/\s*-\s*/g,'-').replace(/\s+/g,'-');}
+function quadraSetor(nm){return nm.replace(/[-\s]*Q\d+[A-Za-z]*\s*$/i,'').trim()||'—';}
 let TALHOES=[];
+function drawTalhoes(){
+  const rows=DATA.talhoes.map(t=>({nm:t[0],area:+t[1]||0,status:t[2]||'Não iniciada',
+    ultima:t[3]||'—',data:t[4]||'—',nat:+t[5]||0}));
+  TALHOES=rows;
+  document.getElementById('talhoes').innerHTML=rows.map((r,i)=>
+    `<div class="talhao" data-i="${i}" onclick="selectTalhao(${i})" style="background:${ST_COR[r.status]||ST_COR['Não iniciada']}" title="${r.nm} · ${r.area.toFixed(2).replace('.',',')} ha · ${r.status}">${quadraLabel(r.nm)}</div>`).join('');
+  document.getElementById('talhaoCount').textContent=rows.length+' quadras';
+  const cont=(s)=>rows.filter(r=>r.status===s).length;
+  const sc=document.getElementById('statusLegend');
+  if(sc) sc.innerHTML=[['Colhida','colheita concluída'],['Em andamento','colheita iniciada'],['Não iniciada','sem colheita registrada']].map(([s,desc])=>
+    `<span style="display:inline-flex;align-items:center;gap:7px;margin-right:20px"><i style="width:12px;height:12px;border-radius:3px;background:${ST_COR[s]};display:inline-block;flex:none"></i><b style="font-weight:600;color:var(--text)">${s}</b> <span style="color:var(--dim-2)">${cont(s)} · ${desc}</span></span>`).join('');
+  document.getElementById('talhaoDetail').innerHTML='<div class="td-hint">↑ Clique em uma quadra para ver os detalhes da área aqui.</div>';
+}
 function selectTalhao(i){
   const r=TALHOES[i];if(!r)return;
   document.querySelectorAll('.talhao').forEach(el=>el.classList.toggle('sel',+el.dataset.i===i));
-  const media=TALHOES.reduce((s,x)=>s+x.v,0)/(TALHOES.length||1);
-  const diff=r.v-media;const cls=diff>=0?'hl':'lo';
-  const sacas=Math.round(r.v*r.area);
+  const cls=r.status==='Colhida'?'hl':(r.status==='Não iniciada'?'lo':'');
   document.getElementById('talhaoDetail').innerHTML=`
-    <div class="td-head"><span class="nm">Talhão ${r.nm.replace(/^T/,'')}</span><span class="chip">${r.variedade}</span><span class="chip">${diff>=0?'▲':'▼'} ${Math.abs(diff).toFixed(1).replace('.',',')} sc/ha vs. média da fazenda</span></div>
+    <div class="td-head"><span class="nm">${r.nm}</span><span class="chip">${quadraSetor(r.nm)}</span><span class="chip">${r.status}</span></div>
     <div class="td-grid">
-      <div class="td-cell"><div class="l">Variedade</div><div class="v" style="font-size:1rem">${r.variedade}</div></div>
-      <div class="td-cell"><div class="l">Área</div><div class="v">${fmt1(r.area).replace(',0','')}<span class="u">ha</span></div></div>
-      <div class="td-cell ${cls}"><div class="l">Produtividade</div><div class="v">${r.v}<span class="u">sc/ha</span></div></div>
-      <div class="td-cell"><div class="l">Sacas estimadas</div><div class="v">${fmt(sacas)}<span class="u">sc</span></div></div>
-      <div class="td-cell"><div class="l">Operador responsável</div><div class="v" style="font-size:1rem">${r.operador}</div></div>
+      <div class="td-cell"><div class="l">Setor / talhão</div><div class="v" style="font-size:1rem">${quadraSetor(r.nm)}</div></div>
+      <div class="td-cell"><div class="l">Área</div><div class="v">${r.area.toFixed(2).replace('.',',')}<span class="u">ha</span></div></div>
+      <div class="td-cell ${cls}"><div class="l">Status da colheita</div><div class="v" style="font-size:1rem">${r.status}</div></div>
+      <div class="td-cell"><div class="l">Última atividade</div><div class="v" style="font-size:.95rem">${r.ultima}</div></div>
+      <div class="td-cell"><div class="l">Data da última movimentação</div><div class="v" style="font-size:1rem">${r.data}</div></div>
+      <div class="td-cell"><div class="l">Atividades registradas</div><div class="v">${r.nat}</div></div>
     </div>`;
 }
 
-function fmtHoras(h){return h>=24?fmt1(h/24).replace(',0','')+' d':h+' h';}
+/* ---------- LEAD TIME: intervalo entre operações (dias) ---------- */
+function fmtDias(d){const n=(Math.round(d*10)/10);return (Number.isInteger(n)?n:(''+n).replace('.',','))+(n===1?' dia':' dias');}
 function drawLeadtime(){
-  const rows=DATA.leadtime.map(r=>({etapa:r[0],desc:r[1],h:+r[2]||0,meta:+r[3]||0}));
-  const total=rows.reduce((s,r)=>s+r.h,0);
-  const dentro=rows.filter(r=>r.h<=r.meta).length;
-  let gargalo=rows[0];rows.forEach(r=>{if((r.h-r.meta)>(gargalo.h-gargalo.meta))gargalo=r;});
-  // KPIs
-  document.getElementById('ltTotal').innerHTML=fmtHoras(total).replace(' d','')+(total>=24?'<span class="u">dias</span>':'<span class="u">h</span>');
-  document.getElementById('ltGargalo').innerHTML=gargalo.etapa.split(' / ')[0]+' <span class="u">+'+fmtHoras(gargalo.h-gargalo.meta)+' vs meta</span>';
-  document.getElementById('ltAderencia').innerHTML=Math.round(dentro/rows.length*100)+'<span class="u">% etapas na meta</span>';
-  // pipeline
-  document.getElementById('ltFlow').innerHTML=rows.map((r,i)=>{
-    const st=r.h<=r.meta?'':(r.h>r.meta*1.15?'over':'warn');
-    return `<div class="flow-node ${st}"><div class="st"><span class="n">${i+1}</span>etapa</div><div class="nm">${r.etapa}</div><div class="tm">${fmtHoras(r.h)}</div><div class="meta">meta ${fmtHoras(r.meta)} · ${r.desc}</div></div>`+
-      (i<rows.length-1?'<div class="flow-arrow">→</div>':'');
+  const B=BASE_DASHBOARD;
+  const fluxo=(B.leadtimeFluxo||[]).map(r=>({g:r[0],nat:+r[1]||0,dias:(r[2]==null?null:+r[2]),n:+r[3]||0}));
+  if(!fluxo.length){
+    document.getElementById('ltFlow').innerHTML='<div class="td-hint">'+SEM_BASE+'</div>';
+    document.getElementById('ltBars').innerHTML='<div class="td-hint">'+SEM_BASE+'</div>';
+    ['ltTotal','ltAntes','ltGargalo'].forEach(id=>document.getElementById(id).innerHTML=semBase());
+    drawPosColheita(); return;
+  }
+  const media=+B.ltGeral||0;
+  document.getElementById('ltTotal').innerHTML=fmtDias(media).replace(/ (dias?)$/,'<span class="u">$1</span>');
+  document.getElementById('ltAntes').innerHTML=fmtDias(+B.ltAntesColheita||0).replace(/ (dias?)$/,'<span class="u">$1</span>')+
+    ' <span class="u">('+(B.ltAntesN||0)+' quadras)</span>';
+  document.getElementById('ltGargalo').innerHTML=fmtDias(+B.ltMaiorInd||0)+
+    ' <span class="u">'+((B.ltMaiorPar||[])[0]||'')+' → '+((B.ltMaiorPar||[])[1]||'')+'</span>';
+  document.getElementById('ltBase').textContent=(B.ltTransicoes||0)+' transições medidas';
+
+  // fluxo real das operações até a colheita
+  document.getElementById('ltFlow').innerHTML=fluxo.map((r,i)=>{
+    const ehColheita=/colheita/i.test(r.g);
+    const st=ehColheita?'':(r.dias==null?'':(r.dias>media*1.15?'over':(r.dias<media*0.85?'':'warn')));
+    const valor=ehColheita?'—':fmtDias(r.dias);
+    const meta=ehColheita?(r.nat+' colheitas registradas · etapa final'):(r.nat+' atividades · '+r.n+' intervalos');
+    return `<div class="flow-node ${st}"${ehColheita?' style="border-top-color:var(--green-2)"':''}>`+
+      `<div class="st"><span class="n">${i+1}</span>${ehColheita?'etapa final':'até a próxima'}</div>`+
+      `<div class="nm">${r.g}</div><div class="tm">${valor}</div><div class="meta">${meta}</div></div>`+
+      (i<fluxo.length-1?'<div class="flow-arrow">→</div>':'');
   }).join('');
-  // barras vs meta
-  const max=Math.max(...rows.map(r=>Math.max(r.h,r.meta)),1);
-  document.getElementById('ltBars').innerHTML=rows.map((r,i)=>{
-    const over=r.h>r.meta;const col=r.h<=r.meta?'var(--green)':(r.h>r.meta*1.15?'var(--terra)':'var(--gold)');
-    return `<div class="ltbar-row"><div class="nm">${r.etapa}</div><div class="lttrack"><i style="width:${r.h/max*100}%;background:${col};animation-delay:${i*.08}s"></i><span class="meta-tick" style="left:${r.meta/max*100}%"></span></div><span class="vv" style="color:${col}">${fmtHoras(r.h)}</span></div>`;
+
+  // barras: intervalo por grupo vs média
+  const comDias=fluxo.filter(r=>r.dias!=null);
+  const max=Math.max(...comDias.map(r=>r.dias),media,1);
+  document.getElementById('ltBars').innerHTML=comDias.map((r,i)=>{
+    const col=r.dias>media*1.15?'var(--terra)':(r.dias<media*0.85?'var(--green)':'var(--gold)');
+    return `<div class="ltbar-row"><div class="nm">${r.g}</div><div class="lttrack"><i style="width:${r.dias/max*100}%;background:${col};animation-delay:${i*.08}s"></i><span class="meta-tick" style="left:${media/max*100}%"></span></div><span class="vv" style="color:${col}">${fmtDias(r.dias)}</span></div>`;
   }).join('');
+
+  drawPosColheita();
+}
+
+/* ---- Pós-colheita: SIMULAÇÃO (nenhum dado do Aegro) ---- */
+const POS_COLHEITA_SIMULADO=[
+  ['Colheita',1,'saída do campo'],
+  ['Transporte / Recebimento',1,'pesagem e descarga'],
+  ['Terreiro ou Via úmida',9,'lavagem e secagem inicial'],
+  ['Secagem',3,'secador até o ponto'],
+  ['Tulha / Armazenagem',12,'repouso do café'],
+  ['Beneficiamento',2,'rebenefício e ensaque']
+];
+function drawPosColheita(){
+  const el=document.getElementById('posFlow'); if(!el)return;
+  const S=POS_COLHEITA_SIMULADO;
+  let g=S[0]; S.forEach(s=>{if(s[1]>g[1])g=s;});
+  const total=S.reduce((a,s)=>a+s[1],0);
+  el.innerHTML=S.map((s,i)=>
+    `<div class="flow-node${s===g?' gargalo':''}"><div class="st"><span class="n">${i+1}</span>etapa</div>`+
+    `<div class="nm">${s[0]}</div><div class="tm">${fmtDias(s[1])}</div>`+
+    `<div class="meta">${s[2]}${s===g?' · maior permanência':''}</div></div>`+
+    (i<S.length-1?'<div class="flow-arrow">→</div>':'')).join('');
+  document.getElementById('posTotal').textContent=fmtDias(total);
+  document.getElementById('posGargalo').textContent=g[0]+' ('+fmtDias(g[1])+')';
 }
 
 function renderAll(){renderKPIs();drawArea();drawDonut();drawOperators();drawInputs();drawQuality();drawMaint();drawTalhoes();drawLeadtime();}
 
-/* ============ IMPORT / TEMPLATE ============ */
-function norm(s){return (s==null?'':''+s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
-function pick(row,cands){for(const k in row){const nk=norm(k);for(const c of cands){if(nk===norm(c)||nk.includes(norm(c)))return row[k];}}return undefined;}
-function sheetJSON(wb,names){for(const want of names){const real=wb.SheetNames.find(s=>norm(s)===norm(want)||norm(s).includes(norm(want)));if(real)return XLSX.utils.sheet_to_json(wb.Sheets[real],{defval:''});}return null;}
+/* ============================================================
+   PARSER AEGRO — reconstrói BASE_DASHBOARD a partir dos arquivos
+   Aceita: Atividades, Insumos e Custos (.xlsx ou .csv), em qualquer ordem
+   ============================================================ */
+function norm(s){return (s==null?'':''+s).normalize('NFC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+function nfc(s){return (s==null?'':''+s).normalize('NFC').trim();}
+function numBR(x){if(x==null)return NaN;if(typeof x==='number')return x;
+  let s=(''+x).trim();if(!s||s==='-')return NaN;
+  s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isNaN(v)?NaN:v;}
+function dataBR(s){
+  if(s instanceof Date && !isNaN(s)) return new Date(s.getFullYear(),s.getMonth(),s.getDate());
+  s=nfc(s);let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);      // dd/mm/aaaa (padrão Aegro)
+  if(m)return new Date(+m[3],+m[2]-1,+m[1]);
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);return null;}
 
-function handleFile(file){
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    try{
-      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
-      applyWorkbook(wb);
-      showScreen(currentScreen);
-      const bar=document.getElementById('databar');bar.classList.add('live');
-      document.getElementById('databarText').innerHTML='Conectado ao arquivo <b>'+file.name+'</b> — painel atualizado com seus dados.';
-      document.getElementById('footUpdate').innerHTML='Importado de <b>'+file.name+'</b> · '+new Date().toLocaleString('pt-BR');
-    }catch(err){alert('Não consegui ler o arquivo: '+err.message);}
-  };
-  reader.readAsArrayBuffer(file);
+/* CSV lido como texto puro: evita que a planilha reinterprete dd/mm como mm/dd */
+function parseCSV(txt){
+  if(txt.charCodeAt(0)===0xFEFF) txt=txt.slice(1);
+  const amostra=txt.slice(0,3000);
+  const delim=(amostra.split(';').length>=amostra.split(',').length)?';':',';
+  const linhas=[];let linha=[],cur='',asp=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(asp){ if(c==='"'){ if(txt[i+1]==='"'){cur+='"';i++;} else asp=false; } else cur+=c; }
+    else if(c==='"') asp=true;
+    else if(c===delim){linha.push(cur);cur='';}
+    else if(c==='\n'){linha.push(cur);linhas.push(linha);linha=[];cur='';}
+    else if(c!=='\r') cur+=c;
+  }
+  if(cur!==''||linha.length){linha.push(cur);linhas.push(linha);}
+  return linhas;
 }
 
-function applyWorkbook(wb){
-  // Resumo (chave/valor)
-  const res=sheetJSON(wb,['Resumo','KPIs','Indicadores']);
-  if(res&&res.length){res.forEach(r=>{const k=norm(pick(r,['Indicador','Chave','Item']));const v=parseFloat((''+pick(r,['Valor','Value','Qtd'])).replace(',','.'));if(isNaN(v))return;
-    if(k.includes('meta'))DATA.resumo.meta_sacas=v;else if(k.includes('areatotal')||k==='area')DATA.resumo.area_total=v;else if(k.includes('areacolhida')||k.includes('colhida'))DATA.resumo.area_colhida=v;else if(k.includes('custo'))DATA.resumo.custo_saca=v;else if(k.includes('produtiv'))DATA.resumo.produtividade=v;});}
-  const map=(names,cols)=>{const j=sheetJSON(wb,names);if(!j||!j.length)return null;return j.map(r=>cols.map(c=>pick(r,c)));};
-  let d;
-  if((d=map(['Colheita_Semanal','Colheita','Semanal'],[['Semana','Periodo','Data'],['Sacas','Sc','Quantidade','Producao']])))DATA.semanal=d.filter(x=>x[0]!=='');
-  if((d=map(['Variedades','Cultivares','Producao_Variedade'],[['Variedade','Cultivar','Tipo'],['Sacas','Sc','Quantidade','Producao']])))DATA.variedades=d.filter(x=>x[0]!=='');
-  if((d=map(['Operadores','Produtividade_Operador'],[['Operador','Nome'],['Equipe','Equipamento','Turma','Frente'],['Sacas','Sc','Quantidade']])))DATA.operadores=d.filter(x=>x[0]!=='');
-  if((d=map(['Classificacao','Qualidade','Bebida','Tipo_Cafe'],[['Tipo','Classificacao','Bebida','Peneira'],['Percentual','Percent','Pct','Proporcao']])))DATA.classificacao=d.filter(x=>x[0]!=='');
-  if((d=map(['Insumos','Fertilizantes','Defensivos'],[['Insumo','Produto'],['Categoria','Tipo','Classe'],['Quantidade','Qtd','Valor'],['Unidade','Un','UM']])))DATA.insumos=d.filter(x=>x[0]!=='');
-  if((d=map(['Manutencao','Frota','Equipamentos'],[['Equipamento','Ativo','Maquina'],['Detalhe','Observacao','Obs','Descricao'],['Status','Situacao']])))DATA.manutencao=d.filter(x=>x[0]!=='');
-  if((d=map(['Talhoes','Talhao','Areas','Blocos'],[['Talhao','Bloco','Area','Nome'],['Produtividade','ScHa','SacasHa','sc_ha','Produtividade_sc_ha'],['Variedade','Cultivar'],['Area_ha','AreaHa','Hectares','Tamanho'],['Operador','Responsavel']])))DATA.talhoes=d.filter(x=>x[0]!=='');
-  if((d=map(['LeadTime','Lead_Time','Etapas','Tempos'],[['Etapa','Fase','Processo'],['Descricao','Detalhe','Obs'],['Tempo','Horas','TempoMedio','Tempo_h'],['Meta','MetaHoras','Meta_h','Objetivo']])))DATA.leadtime=d.filter(x=>x[0]!=='');
-  renderAll();
+/* lê a planilha como matriz e localiza a linha de cabeçalho */
+function sheetMatrix(wb,idx){return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[idx||0]],{header:1,defval:'',raw:false});}
+function acharCabecalho(m,chaves){
+  for(let i=0;i<Math.min(m.length,40);i++){
+    const linha=m[i].map(c=>norm(c));
+    if(chaves.every(k=>linha.some(c=>c.includes(norm(k))))) return i;
+  } return -1;
+}
+function identificar(m){
+  const flat=m.slice(0,40).map(r=>r.map(c=>norm(c)).join('|')).join('||');
+  if(flat.includes('nomearea')&&flat.includes('operacao')) return 'atividades';
+  if(flat.includes('categoria')&&flat.includes('insumo')&&flat.includes('realizado')) return 'insumos';
+  if(flat.includes('custototal')) return 'custos';
+  return null;
 }
 
+function parseAtividades(m){
+  const h=acharCabecalho(m,['Nome área','Operação']); if(h<0) return null;
+  const H=m[h].map(c=>norm(c));
+  const at=(...alts)=>{for(const a of alts){const i=H.findIndex(c=>c===norm(a));if(i>=0)return i;}
+                       for(const a of alts){const i=H.findIndex(c=>c.includes(norm(a)));if(i>=0)return i;}return -1;}
+  const iA=at('Nome área'), iAT=at('Área total'), iCod=at('Código'), iOp=at('Operação'),
+        iAO=at('Área da operação'), iTipo=at('Tipo'), iNome=at('Nome'), iQtd=at('Quantidade');
+  // datas: usa as duas primeiras colunas de data após 'Área da operação'
+  let iDi=at('Data inicial'), iDf=at('Data final');
+  const linhas=[];
+  for(let i=h+1;i<m.length;i++){
+    const r=m[i]; if(!r) continue;
+    const area=nfc(r[iA]); if(!area) continue;
+    const di=dataBR(r[iDi])||dataBR(r[iDi+1]||''), df=dataBR(r[iDf])||dataBR(r[iDf+1]||'');
+    if(di && di.getFullYear()<2025) continue;      // descarta lançamentos fora da safra
+    linhas.push({area, areatot:numBR(r[iAT]), cod:nfc(r[iCod]), oper:nfc(r[iOp]),
+      areaop:numBR(r[iAO]), tipo:nfc(r[iTipo]), nome:nfc(r[iNome]), qtd:numBR(r[iQtd]), di, df});
+  }
+  return linhas;
+}
+
+function montarBase(arq){
+  const B={fonte:'Aegro · importado em '+new Date().toLocaleDateString('pt-BR'),
+           resumo:{},semanal:[],operadores:[],fertilizantes:[],defensivos:[],quadras:[],leadtime:[],
+           indisponiveis:BASE_DASHBOARD.indisponiveis};
+
+  /* ---- ATIVIDADES ---- */
+  if(arq.atividades){
+    const L=arq.atividades;
+    const uniq={}; L.forEach(r=>{const k=r.cod+'|'+r.area+'|'+r.oper+'|'+(r.di?r.di.getTime():'')+'|'+(r.df?r.df.getTime():'');
+      if(!uniq[k])uniq[k]=r;});
+    const at=Object.values(uniq);
+    const areaPorQuadra={}; L.forEach(r=>{if(!isNaN(r.areatot))areaPorQuadra[r.area]=Math.max(areaPorQuadra[r.area]||0,r.areatot);});
+    const nomes=Object.keys(areaPorQuadra);
+    const ehColheita=o=>/colheita/i.test(o||'');
+    // área efetivamente colhida: soma da "Área da operação" das colheitas, limitada à área da quadra
+    const colhPorQuadra={}; at.forEach(r=>{if(ehColheita(r.oper))colhPorQuadra[r.area]=(colhPorQuadra[r.area]||0)+(r.areaop||0);});
+    const areaTotal=nomes.reduce((s,n)=>s+areaPorQuadra[n],0);
+    const areaColhida=nomes.reduce((s,n)=>s+Math.min(colhPorQuadra[n]||0,areaPorQuadra[n]),0);
+
+    // semanal — SOMENTE operações de colheita (agrupadas pela data final)
+    const wk={}; at.forEach(r=>{if(!ehColheita(r.oper))return; const base=r.df||r.di; if(!base)return;
+      const d=new Date(base); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow);
+      const k=d.getTime(); (wk[k]=wk[k]||{area:0,n:0,d:d}); wk[k].area+=(r.areaop||0); wk[k].n++;});
+    B.semanal=Object.values(wk).sort((a,b)=>a.d-b.d).map(w=>
+      [('0'+w.d.getDate()).slice(-2)+'/'+('0'+(w.d.getMonth()+1)).slice(-2), +w.area.toFixed(2), w.n]);
+    let ac=0; B.sparkArea=B.semanal.map(s=>{ac+=s[1];return +ac.toFixed(2);});
+
+    // distribuição das atividades por operação
+    const grupoOp=o=>{const s=(o||'').toUpperCase();
+      if(s.includes('COLHEITA'))return'Colheita';
+      if(s.includes('CAPINA'))return'Capina';
+      if(s.includes('ADUBA')||s.includes('FERTILIZ'))return'Adubação';
+      if(s.includes('APLICA')||s.includes('DRENCH')||s.includes('PULVER'))return'Aplicação / Pulverização';
+      if(s.includes('CORRE'))return'Correção de solo';
+      return'Outras';};
+    const og={}; at.forEach(r=>{const g=grupoOp(r.oper);(og[g]=og[g]||{n:0,ha:0});og[g].n++;og[g].ha+=(r.areaop||0);});
+    B.operacoes=Object.entries(og).map(([g,v])=>[g,v.n,+v.ha.toFixed(2)]).sort((a,b)=>b[1]-a[1]);
+
+    // operadores (máquinas)
+    const mk={}; L.forEach(r=>{if(!/maquina/.test(norm(r.tipo))||!r.nome)return;
+      const k=r.cod+'|'+r.area+'|'+r.oper+'|'+r.nome; if(mk[k])return; mk[k]=1;
+      const o=(B._ops=B._ops||{}); (o[r.nome]=o[r.nome]||{area:0,n:0,h:0});
+      o[r.nome].area+=(r.areaop||0); o[r.nome].n++; o[r.nome].h+=(r.qtd||0);});
+    B.operadores=Object.entries(B._ops||{}).map(([nm,v])=>[nm,+v.area.toFixed(2),v.n,+v.h.toFixed(1)])
+      .sort((a,b)=>b[1]-a[1]); delete B._ops;
+
+    // quadras
+    const ult={}; at.forEach(r=>{const t=r.df||r.di; if(!t)return;
+      if(!ult[r.area]||t>ult[r.area].t) ult[r.area]={t,oper:r.oper};});
+    const nAt={}; at.forEach(r=>{nAt[r.area]=(nAt[r.area]||0)+1;});
+    B.quadras=nomes.map(n=>{
+      const ca=colhPorQuadra[n]||0, tot=areaPorQuadra[n];
+      const st = ca>=tot*0.99 ? 'Colhida' : (ca>0 ? 'Em andamento' : 'Não iniciada');
+      const u=ult[n];
+      return [n,+tot.toFixed(2),st,u?u.oper:'—',
+              u?u.t.toLocaleDateString('pt-BR'):'—',nAt[n]||0];
+    });
+
+    // leadtime: dias entre fim de uma operação e início da próxima, por quadra
+    const porQuadra={}; at.forEach(r=>{if(!r.di)return;(porQuadra[r.area]=porQuadra[r.area]||[]).push(r);});
+    const acc={}, accG={}, ORDEM=['Correção / Preparo','Adubação','Capina','Pulverização / Tratos','Colheita'];
+    const grpOper=o=>{const n=norm(o);
+      if(n.includes('colheita'))return 'Colheita';
+      if(n.includes('correcao')||n.includes('esqueleta')||n.includes('desbrota'))return 'Correção / Preparo';
+      if(n.includes('aduba')||n.includes('fertiliza'))return 'Adubação';
+      if(n.includes('capina'))return 'Capina';
+      if(n.includes('drench')||n.includes('aplica')||n.includes('pulveriz')||n.includes('irriga')||n.includes('carreador'))return 'Pulverização / Tratos';
+      return 'Outras';};
+    let somaG=0,nG=0,maiorInd=0,maiorPar=['',''],antesS=0,antesN=0;
+    Object.values(porQuadra).forEach(g=>{g.sort((a,b)=>a.di-b.di);
+      for(let i=1;i<g.length;i++){const fim=g[i-1].df||g[i-1].di;
+        const dias=Math.round((g[i].di-fim)/864e5);
+        if(dias>=0&&dias<=200){
+          const k=g[i-1].oper;(acc[k]=acc[k]||{s:0,n:0});acc[k].s+=dias;acc[k].n++;
+          const gk=grpOper(g[i-1].oper);(accG[gk]=accG[gk]||{s:0,n:0});accG[gk].s+=dias;accG[gk].n++;
+          somaG+=dias;nG++;
+          if(dias>maiorInd){maiorInd=dias;maiorPar=[g[i-1].oper,g[i].oper];}
+          if(grpOper(g[i].oper)==='Colheita'){antesS+=dias;antesN++;}
+        }}});
+    B.leadtime=Object.entries(acc).sort((a,b)=>b[1].n-a[1].n).slice(0,6)
+      .map(([k,v])=>[k,'intervalo até a próxima operação',+(v.s/v.n).toFixed(1),v.n]);
+    const natG={}; at.forEach(r=>{const gk=grpOper(r.oper);natG[gk]=(natG[gk]||0)+1;});
+    B.leadtimeFluxo=ORDEM.map(g=>[g,natG[g]||0,accG[g]?+(accG[g].s/accG[g].n).toFixed(1):null,accG[g]?accG[g].n:0]);
+    B.ltGeral=nG?+(somaG/nG).toFixed(1):0; B.ltTransicoes=nG;
+    B.ltAntesColheita=antesN?+(antesS/antesN).toFixed(1):0; B.ltAntesN=antesN;
+    B.ltMaiorInd=maiorInd; B.ltMaiorPar=maiorPar;
+
+    B.resumo.areaTotal=+areaTotal.toFixed(2); B.resumo.areaColhida=+areaColhida.toFixed(2);
+    B.resumo.pctColhido=areaTotal?+(areaColhida/areaTotal*100).toFixed(1):0;
+    B.resumo.areaRestante=+(areaTotal-areaColhida).toFixed(2);
+    B.resumo.quadras=nomes.length;
+    B.resumo.quadrasColhidas=B.quadras.filter(q=>q[2]==='Colhida').length;
+    B.resumo.atividades=at.length;
+  }
+
+  /* ---- INSUMOS ---- */
+  if(arq.insumos){
+    const m=arq.insumos, h=acharCabecalho(m,['Categoria','Insumo','Realizado']);
+    if(h>=0){
+      const H=m[h].map(c=>norm(c));
+      const iC=H.indexOf('categoria'), iI=H.indexOf('insumo');
+      const iR=H.findIndex(c=>c==='realizado');
+      const iU=H.findIndex((c,ix)=>ix>iR && c.startsWith('un'));
+      const itens=[];
+      for(let i=h+1;i<m.length;i++){const r=m[i];if(!r)continue;
+        const cat=nfc(r[iC]),prod=nfc(r[iI]),v=numBR(r[iR]),un=nfc(r[iU]);
+        if(!prod||isNaN(v)||v<=0)continue;
+        if(/maquina|veiculo/.test(norm(cat)))continue;   // horas de máquina não são insumo
+        itens.push({cat,prod,v,un});}
+      const ord=o=>o.un==='t'?o.v*1000:(o.un==='g'?o.v/1000:o.v);
+      const top=(f)=>itens.filter(f).sort((a,b)=>ord(b)-ord(a)).slice(0,6).map(o=>[o.prod,o.cat,+o.v.toFixed(2),o.un]);
+      B.fertilizantes=top(o=>/fertiliz/.test(norm(o.cat)));
+      B.defensivos  =top(o=>!/fertiliz/.test(norm(o.cat)));
+    }
+  }
+
+  /* ---- CUSTOS ---- */
+  if(arq.custos){
+    const m=arq.custos, h=acharCabecalho(m,['Custo Total']);
+    if(h>=0){
+      const H=m[h].map(c=>norm(c));
+      const iT=H.findIndex(c=>c.includes('custototal')&&c.includes('r'));
+      const iH=H.findIndex(c=>c.includes('custoporarea')&&c.includes('r'));
+      const iG=H.findIndex(c=>c==='grupo');
+      const iP=H.findIndex(c=>c.includes('participacao'));
+      let tot=0,ha=0; const cats=[];
+      for(let i=h+1;i<m.length;i++){const r=m[i];if(!r)continue;
+        const a=numBR(r[iT]),b=numBR(r[iH]); if(!isNaN(a))tot+=a; if(!isNaN(b))ha+=b;
+        if(iG>=0&&iP>=0){const p=numBR(r[iP]);
+          if(!isNaN(p)&&p>0) cats.push([nfc(r[iG]).replace(/^[\d.]+\s*/,''),+p.toFixed(1),isNaN(a)?0:+a.toFixed(2)]);}}
+      B.resumo.custoTotal=+tot.toFixed(2); B.resumo.custoHa=+ha.toFixed(2);
+      B.custoCategorias=cats.sort((x,y)=>y[1]-x[1]).slice(0,7);
+    }
+  }
+  if(B.resumo.custoTotal==null){B.resumo.custoTotal=0;B.resumo.custoHa=0;}
+  return B;
+}
+
+/* ---- leitura dos arquivos escolhidos ---- */
+function handleFile(files){
+  if(!files||!files.length)return;
+  const lista=[...files], arq={}, nomes=[];
+  let pend=lista.length;
+  lista.forEach(f=>{
+    const rd=new FileReader();
+    const ehCSV=/\.csv$/i.test(f.name);
+    rd.onload=e=>{
+      try{
+        let m;
+        if(ehCSV){ m=parseCSV(e.target.result); }
+        else { const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true});
+               m=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}); }
+        const tipo=identificar(m);
+        if(tipo==='atividades') arq.atividades=parseAtividades(m);
+        else if(tipo==='insumos') arq.insumos=m;
+        else if(tipo==='custos')  arq.custos=m;
+        if(tipo) nomes.push(f.name);
+      }catch(err){console.warn('Falha ao ler',f.name,err);}
+      if(--pend===0) aplicarAegro(arq,nomes);
+    };
+    if(ehCSV) rd.readAsText(f,'UTF-8'); else rd.readAsArrayBuffer(f);
+  });
+}
+
+function aplicarAegro(arq,nomes){
+  if(!arq.atividades&&!arq.insumos&&!arq.custos){
+    alert('Não reconheci os arquivos. Envie os relatórios do Aegro: Atividades, Insumos e/ou Custos (.xlsx ou .csv).');
+    return;
+  }
+  const nova=montarBase(arq);
+  // preserva blocos que não vieram nesta importação
+  if(!arq.atividades){['resumo','semanal','sparkArea','operacoes','operadores','quadras','leadtime','leadtimeFluxo','ltGeral','ltTransicoes','ltAntesColheita','ltAntesN','ltMaiorInd','ltMaiorPar'].forEach(k=>nova[k]=BASE_DASHBOARD[k]);}
+  if(!arq.insumos){nova.fertilizantes=BASE_DASHBOARD.fertilizantes;nova.defensivos=BASE_DASHBOARD.defensivos;}
+  if(!arq.custos){nova.resumo.custoTotal=BASE_DASHBOARD.resumo.custoTotal;nova.resumo.custoHa=BASE_DASHBOARD.resumo.custoHa;}
+  BASE_DASHBOARD=nova; baseParaDATA(); renderAll(); atualizarSparkArea(); showScreen(currentScreen);
+  const bar=document.getElementById('databar');bar.classList.add('live');
+  document.getElementById('databarText').innerHTML='Dados do <b>Aegro</b> carregados de: '+nomes.join(', ');
+  document.getElementById('footUpdate').innerHTML='Atualizado em <b>'+new Date().toLocaleString('pt-BR')+'</b>';
+}
+
+/* exporta a base tratada (conferência) */
 function downloadTemplate(){
   const wb=XLSX.utils.book_new();
-  const add=(name,header,rows)=>{const ws=XLSX.utils.aoa_to_sheet([header,...rows]);XLSX.utils.book_append_sheet(wb,ws,name);};
-  add('Resumo',['Indicador','Valor'],[['Meta_Sacas',DATA.resumo.meta_sacas],['Area_Total_ha',DATA.resumo.area_total],['Area_Colhida_ha',DATA.resumo.area_colhida],['Custo_Por_Saca',DATA.resumo.custo_saca],['Produtividade_Media_sc_ha',DATA.resumo.produtividade]]);
-  add('Colheita_Semanal',['Semana','Sacas'],DATA.semanal);
-  add('Variedades',['Variedade','Sacas'],DATA.variedades);
-  add('Operadores',['Operador','Equipe','Sacas'],DATA.operadores);
-  add('Classificacao',['Tipo','Percentual'],DATA.classificacao);
-  add('Insumos',['Insumo','Categoria','Quantidade','Unidade'],DATA.insumos);
-  add('Manutencao',['Equipamento','Detalhe','Status'],DATA.manutencao);
-  add('Talhoes',['Talhao','Produtividade_sc_ha','Variedade','Area_ha','Operador'],DATA.talhoes);
-  add('LeadTime',['Etapa','Descricao','Tempo_horas','Meta_horas'],DATA.leadtime);
-  XLSX.writeFile(wb,'modelo_painel_turmalina.xlsx');
+  const add=(n,h,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([h,...r]),n);
+  const R=BASE_DASHBOARD.resumo;
+  add('Resumo',['Indicador','Valor'],[['Area_Total_ha',R.areaTotal],['Area_Colhida_ha',R.areaColhida],
+    ['Percentual_Colhido',R.pctColhido],['Area_Restante_ha',R.areaRestante],['Quadras',R.quadras],
+    ['Quadras_Colhidas',R.quadrasColhidas],['Atividades',R.atividades],['Custo_Total_RS',R.custoTotal],['Custo_por_ha_RS',R.custoHa]]);
+  add('Semanal',['Semana','Area_ha','Atividades'],BASE_DASHBOARD.semanal);
+  add('Operadores',['Maquina','Area_ha','Atividades','Horas'],BASE_DASHBOARD.operadores);
+  add('Fertilizantes',['Produto','Categoria','Quantidade','Unidade'],BASE_DASHBOARD.fertilizantes);
+  add('Defensivos',['Produto','Categoria','Quantidade','Unidade'],BASE_DASHBOARD.defensivos);
+  add('Quadras',['Quadra','Area_ha','Status','Ultima_Atividade','Data_Ultima','Atividades'],BASE_DASHBOARD.quadras);
+  add('LeadTime',['Operacao','Descricao','Dias_medios','Transicoes'],BASE_DASHBOARD.leadtime);
+  XLSX.writeFile(wb,'base_dashboard_turmalina.xlsx');
 }
 
 /* ============ NAVEGAÇÃO ENTRE TELAS ============ */
@@ -572,13 +952,23 @@ function showScreen(n,btn){
   const sec=document.getElementById('screen'+n);
   sec.classList.add('active');
   if(btn)btn.classList.add('on');else document.querySelectorAll('.tabs button')[n-1].classList.add('on');
-  (screenRenderers[n]||(()=>{}))();   // repõe os dados / refaz animações de barras
-  replayCards(sec);                    // re-executa a entrada dos cards
+  (screenRenderers[n]||(()=>{}))();
+  replayCards(sec);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-window.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.spark').forEach(drawSpark);renderAll();showScreen(1);});
-
+function atualizarSparkArea(){
+  const el=document.getElementById('sparkArea'); if(!el)return;
+  const s=BASE_DASHBOARD.sparkArea||[];
+  if(s.length>1){el.dataset.spark=s.join(',');drawSpark(el);} else {el.innerHTML='';}
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.spark').forEach(drawSpark);
+  baseParaDATA(); renderAll(); atualizarSparkArea(); showScreen(1);
+});
+/* mantém os rótulos das barras sem distorção quando a janela muda de tamanho */
+let _rz; window.addEventListener('resize',()=>{clearTimeout(_rz);
+  _rz=setTimeout(()=>{if(currentScreen===1)drawArea();},180);});
 </script>
 </body>
 </html>
